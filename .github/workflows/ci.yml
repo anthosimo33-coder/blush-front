@@ -50,11 +50,16 @@ jobs:
           token: ${{ secrets.PROMPTS_TOKEN }}
           persist-credentials: false
 
+      # pnpm à la version de package.json (packageManager), et son magasin en cache (la clé suit pnpm-lock.yaml)
+      - name: pnpm (la version de packageManager)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
       - name: Node (la version de Vercel, .nvmrc)
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .nvmrc
-          cache: npm
 
       # Le Postgres 16 déjà installé sur l’image ubuntu-24.04 : pas d’image Docker à tirer (Docker Hub limite les
       # téléchargements anonymes depuis les machines de GitHub)
@@ -64,13 +69,13 @@ jobs:
           until pg_isready -h localhost -p 5432; do sleep 1; done
           sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
-      - name: Types, lint, mise en forme, migrations, typographie, code mort, tests et leur couverture (npm run check)
-        run: npm run check
+      - name: Types, lint, mise en forme, migrations, typographie, code mort, tests et leur couverture (pnpm check)
+        run: pnpm check
 
       - name: Build du back-end (prebuild, next build, puis la vérification des prompts)
-        run: npm run e2e:build
+        run: pnpm e2e:build
 
   e2e:
     name: E2E (${{ matrix.navigateur }})
@@ -99,30 +104,33 @@ jobs:
           token: ${{ secrets.PROMPTS_TOKEN }}
           persist-credentials: false
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .nvmrc
-          cache: npm
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
-      - name: Le navigateur, en cache (sa version suit package-lock.json)
+      - name: Le navigateur, en cache (sa version suit pnpm-lock.yaml)
         id: navigateurs
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ matrix.navigateur }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-${{ runner.os }}-${{ matrix.navigateur }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Le navigateur et ses bibliothèques système
         if: steps.navigateurs.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps ${{ matrix.navigateur }}
+        run: pnpm exec playwright install --with-deps ${{ matrix.navigateur }}
 
       - name: Les bibliothèques système du navigateur (le navigateur vient du cache)
         if: steps.navigateurs.outputs.cache-hit == 'true'
-        run: npx playwright install-deps ${{ matrix.navigateur }}
+        run: pnpm exec playwright install-deps ${{ matrix.navigateur }}
 
       - name: Le build du back-end, pour les tests de bout en bout
-        run: npm run e2e:build
+        run: pnpm e2e:build
 
       # Le Postgres 16 déjà installé sur l’image ubuntu-24.04 : pas d’image Docker à tirer (Docker Hub limite les
       # téléchargements anonymes depuis les machines de GitHub)
@@ -133,7 +141,7 @@ jobs:
           sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
 
       - name: Les tests de bout en bout
-        run: npm run e2e -- ${{ matrix.projets }}
+        run: pnpm e2e ${{ matrix.projets }}
 
       - name: Le rapport et les traces, en cas d’échec
         if: failure()
@@ -187,7 +195,8 @@ jobs:
           node-version-file: .nvmrc
 
       # La CLI Vercel depuis son lockfile (versions et empreintes figées), sans ses scripts d’installation, et sans le
-      # jeton : rien de ce qui s’installe ne le voit passer
+      # jeton : rien de ce qui s’installe ne le voit passer. Elle reste sur npm (scripts/deployer/package-lock.json) : un
+      # outil de la CI, installé ici seulement, jamais dans une copie de travail
       - name: La CLI Vercel (scripts/deployer)
         run: npm ci --prefix scripts/deployer --ignore-scripts --no-audit --no-fund
 
@@ -205,13 +214,15 @@ jobs:
             echo "::warning::Le déploiement en ligne n’a pas pu être lu : pas de retour arrière si le nouveau ne répond pas."
           fi
 
-      # La CLI n’écrit que l’adresse du déploiement sur sa sortie (le reste va aux logs) : on la garde pour la vérifier
+      # La CLI n’écrit que l’adresse du déploiement sur sa sortie (le reste va aux logs) : on la garde pour la vérifier.
+      # ENABLE_EXPERIMENTAL_COREPACK=1 : Vercel installe et construit avec le pnpm de packageManager (package.json), le
+      # même qu’en local et dans les autres jobs. Sans lui, un pnpm-lock.yaml en version 9.0 lui fait prendre pnpm 9 ou 10.
       - name: vercel deploy --prod
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          url="$("$VERCEL" deploy --prod --yes --token "$VERCEL_TOKEN")"
+          url="$("$VERCEL" deploy --prod --yes --build-env ENABLE_EXPERIMENTAL_COREPACK=1 --token "$VERCEL_TOKEN")"
           [[ "$url" =~ ^https://[a-z0-9.-]+$ ]] || { echo "::error::La CLI n’a pas rendu d’adresse de déploiement : « $url »"; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Déployé : $url"

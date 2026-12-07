@@ -1,4 +1,4 @@
-#!/usr/bin/env -S npx tsx --conditions=react-server
+#!/usr/bin/env -S pnpm exec tsx --conditions=react-server
 /*
  * La mise à jour de la mémoire groupée, comparée à une mise à jour par échange, avec le VRAI modèle (2 à 3 $) : le même
  * chat (prompts/evals/memoire-groupee.json : ses messages, ses jours, ses pauses) joué deux fois en même temps, sur une
@@ -7,7 +7,7 @@
  * jusqu’à ce que le chat se calme. Les deux en même temps : ni l’un ni l’autre ne profite du cache écrit par l’autre. On
  * compare ce que coûtent le chat et la mémoire (le suivi des coûts, ai_usage, dans la base de DATABASE_URL), et la
  * mémoire finale : ce qu’elle doit savoir (« attendus »), ses preuves, son niveau, ses conseils.
- *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… npm run essai:memoire-groupee -- <résultat 07 .json> [sortie .json]
+ *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… pnpm essai:memoire-groupee <résultat 07 .json> [sortie .json]
  * Le cas est celui du résultat 07 ; les chemins se lisent depuis le dossier où la commande est tapée.
  */
 import { readFileSync, writeFileSync } from "node:fs";

@@ -1,12 +1,12 @@
 /*
  * Galerie des écrans BLUSH — capture tous les états sur le vrai back-end, puis génère la page.
  *
- *   npm run e2e:build && npm run galerie     aucun serveur à lancer : Playwright lance celui des tests (tests/e2e/serveur.mjs)
- *   ONLY=13b,16d npm run galerie             ces états seulement (les autres captures restent)
- *   npm run galerie -- --page                la page seulement, avec les captures déjà faites
- *   E2E_PORT=3700 E2E_DB=blush_e2e_galerie_b npm run galerie   un autre port (et le suivant) ou une autre base
+ *   pnpm e2e:build && pnpm galerie     aucun serveur à lancer : Playwright lance celui des tests (tests/e2e/serveur.mjs)
+ *   ONLY=13b,16d pnpm galerie             ces états seulement (les autres captures restent)
+ *   pnpm galerie --page                la page seulement, avec les captures déjà faites
+ *   E2E_PORT=3700 E2E_DB=blush_e2e_galerie_b pnpm galerie   un autre port (et le suivant) ou une autre base
  *   MAQUETTES=<dossier>                      les maquettes de référence (par défaut ../maquettes/png, facultatives)
- *   npm run fluidite                         le banc de fluidité de l’accueil (scripts/fluidite) sur un compte de l’équipe semé,
+ *   pnpm fluidite                         le banc de fluidité de l’accueil (scripts/fluidite) sur un compte de l’équipe semé,
  *                                            sur la même infrastructure (scripts/galerie/fluidite.spec.ts) ; ni page ni captures
  *
  * Les captures : scripts/galerie/galerie.spec.ts, dans les projets galerie-* de playwright.config.ts (BLUSH_GALERIE=1),

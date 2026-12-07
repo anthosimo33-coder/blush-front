@@ -1,6 +1,6 @@
 # La mesure de charge (12 octobre 2026)
 
-Ce que `npm run charge` (README, « Le test de charge ») a mesuré sur le build de production, avant l’ouverture : jusqu’où un seul processus `next start` tient des parcours complets en même temps, ce qui lâche en premier, et ce que ça veut dire pour Vercel et Neon. Les rapports bruts de chaque lancement s’écrivent dans `test-results/charge/` (hors du dépôt) ; ce fichier en garde les chiffres.
+Ce que `pnpm charge` (README, « Le test de charge ») a mesuré sur le build de production, avant l’ouverture : jusqu’où un seul processus `next start` tient des parcours complets en même temps, ce qui lâche en premier, et ce que ça veut dire pour Vercel et Neon. Les rapports bruts de chaque lancement s’écrivent dans `test-results/charge/` (hors du dépôt) ; ce fichier en garde les chiffres.
 
 ## Comment
 

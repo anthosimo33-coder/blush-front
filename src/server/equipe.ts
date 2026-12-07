@@ -8,7 +8,7 @@ import { journal } from "./journal";
 
 /*
  * Les gestes de l’équipe, sans paiement : donner des bulles à un compte, débloquer le rapport de ses convs. Depuis /admin
- * (POST /api/admin, réservé aux emails de BLUSH_ADMINS) ou depuis le terminal (scripts/acces.mts, `npm run acces`).
+ * (POST /api/admin, réservé aux emails de BLUSH_ADMINS) ou depuis le terminal (scripts/acces.mts, `pnpm acces`).
  * Chacun va au journal de l’équipe (actions_equipe : qui, quoi, pour quel compte, combien ; ni email, ni conv) et au
  * journal du serveur. Les bulles passent par le journal des bulles (raison « equipe », une référence datée), dans la même
  * transaction que le solde, comme dans l’appli. Une conv débloquée écrit son rapport à sa prochaine ouverture

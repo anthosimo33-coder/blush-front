@@ -5,11 +5,11 @@ import { ADMIN, ADMINS_DU_TOURNAGE, BOITE_MAILS, CLE, CRON_SECRET, DATABASE_URL,
 /*
  * Les tests de bout en bout (tests/e2e) : les vrais parcours, dans un vrai navigateur, contre le back-end, avec le
  * modèle factice, une base Postgres recréée à chaque lancement et la boîte à mails des tests.
- *   npm run e2e:build   le build du back-end, une fois puis après chaque changement de l’appli
- *   npm run e2e         par la file d’attente du poste (scripts/file-d-attente.mjs, une suite lourde à la fois) ;
+ *   pnpm e2e:build   le build du back-end, une fois puis après chaque changement de l’appli
+ *   pnpm e2e         par la file d’attente du poste (scripts/file-d-attente.mjs, une suite lourde à la fois) ;
  *                       E2E_PORT (3400) et E2E_DB (blush_e2e) pour une autre copie de travail
- *   npm run e2e:visuel  les captures de référence des écrans (tests/e2e/visuel.spec.ts), avec E2E_VISUEL_DIR
- *   npm run galerie     la galerie des écrans (scripts/galerie), avec BLUSH_GALERIE=1 (posé par la commande)
+ *   pnpm e2e:visuel  les captures de référence des écrans (tests/e2e/visuel.spec.ts), avec E2E_VISUEL_DIR
+ *   pnpm galerie     la galerie des écrans (scripts/galerie), avec BLUSH_GALERIE=1 (posé par la commande)
  * Chromium sur ordinateur, et WebKit en iPhone (le moteur de Safari, là où BLUSH se teste à la main).
  */
 const CI = !!process.env.CI;
@@ -78,7 +78,7 @@ const BETA = /\.beta\.spec\.ts$/;
 /*
  * Les captures de référence des écrans (tests/e2e/visuel.spec.ts) : seulement avec E2E_VISUEL_DIR, le dossier où elles
  * s’écrivent (--update-snapshots) puis se comparent, hors du dépôt (elles dépendent des polices et des navigateurs de la
- * machine). Sans lui, ni ce fichier ni ses projets : `npm run e2e` et la CI ne les voient pas. Les captures se prennent
+ * machine). Sans lui, ni ce fichier ni ses projets : `pnpm e2e` et la CI ne les voient pas. Les captures se prennent
  * une à une (un seul worker) : le tableau de bord compte tout ce que la base contient.
  */
 const VISUEL = process.env.E2E_VISUEL_DIR ? resolve(process.env.E2E_VISUEL_DIR) : null;
@@ -91,11 +91,11 @@ if (VISUEL && dansLeDepot(VISUEL)) throw new Error(`E2E_VISUEL_DIR doit être ho
 const CAPTURES = /[\\/]visuel\.spec\.ts$/;
 
 /*
- * La galerie des écrans (scripts/galerie/galerie.spec.ts, `npm run galerie`) : chaque état, atteint par le vrai back-end,
+ * La galerie des écrans (scripts/galerie/galerie.spec.ts, `pnpm galerie`) : chaque état, atteint par le vrai back-end,
  * capturé en mobile et en ordinateur dans Chromium (avec le micro factice des vocaux). Seulement avec BLUSH_GALERIE=1 :
- * sans lui, ni ce fichier ni ses projets (`npm run e2e` et la CI ne les voient pas). `metadata.ecran` : la clé des
+ * sans lui, ni ce fichier ni ses projets (`pnpm e2e` et la CI ne les voient pas). `metadata.ecran` : la clé des
  * captures (m ou d), celle de la page de la galerie. Avec, aussi le banc de fluidité de l’accueil sur un compte BLUSH+
- * semé (scripts/galerie/fluidite.spec.ts, `npm run fluidite`).
+ * semé (scripts/galerie/fluidite.spec.ts, `pnpm fluidite`).
  */
 const GALERIE = process.env.BLUSH_GALERIE === "1";
 const ecransDeLaGalerie = [

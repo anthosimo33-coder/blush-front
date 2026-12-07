@@ -4,8 +4,9 @@
 /.claude/
 # Le sous-module privé des prompts : un autre dépôt, qui a sa propre mise en forme.
 /prompts/
-# Ce qu’un outil écrit : les migrations et leur journal (drizzle-kit), les verrous de npm (à toute profondeur).
+# Ce qu’un outil écrit : les migrations et leur journal (drizzle-kit), les verrous de pnpm et de npm (celui de scripts/deployer), à toute profondeur.
 /drizzle/
+pnpm-lock.yaml
 package-lock.json
 # Les polices, les images et les fichiers servis tels quels.
 /assets/

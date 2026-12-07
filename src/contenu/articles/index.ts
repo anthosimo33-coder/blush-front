@@ -10,13 +10,13 @@ import type { Article, Genre } from "./types";
 /*
  * Le registre des articles : la seule liste des guides et des entrées du lexique publiés. Les pages (/guides, /lexique
  * et leurs articles), le plan du site, /llms.txt et l’envoi à IndexNow après une mise en ligne la lisent toutes ; les
- * garde-fous de tests/unit/articles.test.ts la vérifient à chaque `npm run check` (la marque, les sujets sensibles, la
+ * garde-fous de tests/unit/articles.test.ts la vérifient à chaque `pnpm check` (la marque, les sujets sensibles, la
  * validation datée, les sources, les doublons, la cadence).
  * Vide tant qu’aucun article n’est signé : les deux rubriques répondent alors 404 et n’entrent pas dans le plan du site.
  * Ajouter un article : son fichier ici (`<slug>.ts`, qui exporte un `Article`, ./types.ts : son thème et les deux mots
  * surlignés de son titre compris, que le gabarit met en page), ajouté à ARTICLES, avec le
  * jour où le directeur de la publication a validé son texte final (`valideLe`, sa signature : aucun nom ne s’écrit dans
- * l’article) ; puis l’aperçu local (npm run dev, /guides/<slug>) et `npm run check`. Rien n’est poussé avant la
+ * l’article) ; puis l’aperçu local (pnpm dev, /guides/<slug>) et `pnpm check`. Rien n’est poussé avant la
  * signature : le dépôt est public.
  */
 

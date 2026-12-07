@@ -12,7 +12,7 @@ export type Genre = (typeof GENRES)[number];
 /**
  * Les étapes de la chaîne : chacune n’existe qu’une fois en attente ou en cours par histoire (l’index unique
  * tasks_une_par_etape). Les mises à jour de la mémoire, elles, s’empilent. Changer cette liste change l’index :
- * `npm run db:generer` écrit sa migration (scripts/verifier-migrations.mjs refuse le build sans elle).
+ * `pnpm db:generer` écrit sa migration (scripts/verifier-migrations.mjs refuse le build sans elle).
  */
 export const GENRES_CHAINE = ["verdict", "rapport_plan", "rapport_chapitres", "vocal", "memoire"] as const satisfies readonly Genre[];
 

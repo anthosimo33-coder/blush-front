@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { migrationsSautees, sslPour, urlVerifiee } from "../scripts/base.mjs";
 
 /*
- * scripts/verifier-migrations.mjs, lancé avant chaque build et chaque `npm test` : sur une copie de drizzle/, un journal
+ * scripts/verifier-migrations.mjs, lancé avant chaque build et chaque `pnpm test` : sur une copie de drizzle/, un journal
  * cassé de chacune des façons qu’il doit voir, ou un dernier instantané en retard sur schema.ts, fait échouer le script
  * (code 1, et il dit pourquoi) ; la copie intacte passe.
  */

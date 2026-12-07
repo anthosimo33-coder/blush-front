@@ -5,7 +5,7 @@ import { EDITEUR } from "@/contenu/mentions-legales";
 /*
  * Les garde-fous des articles (src/contenu/articles), pour tests/unit/articles.test.ts : chaque règle de la charte
  * éditoriale (plan SEO du 3 novembre 2026, section 9) que la machine sait vérifier, appliquée au registre de production
- * à chaque `npm run check`. Une faute est une phrase en français, pour qui écrit l’article : ce qui ne va pas, où, et
+ * à chaque `pnpm check`. Une faute est une phrase en français, pour qui écrit l’article : ce qui ne va pas, où, et
  * quoi faire. La relecture humaine garde le reste (le sens, le ton, un conseil qui ferait du mal).
  * Les règles lisent tout le texte affiché d’un article (textesDe), pas ses sources (des titres d’autres sites) ni sa
  * signature ; seule celle du nom du directeur de la publication lit tout l’article, chacun de ses champs (chainesDe).

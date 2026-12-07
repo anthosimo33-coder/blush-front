@@ -1,10 +1,10 @@
-#!/usr/bin/env -S npx tsx --conditions=react-server
+#!/usr/bin/env -S pnpm exec tsx --conditions=react-server
 /*
  * La lecture d’un enregistrement d’écran (prompt 01, par lots de six écrans) avec le VRAI modèle, modèle contre modèle.
  * Une conv de test (prompts/evals) est dessinée comme un fil iMessage, filmée écran par écran comme la vidéo qu’on remonte
  * (un écran gardé tous les 40 % de hauteur, réduit comme dans le navigateur), lue lot par lot (cinq à la fois), puis
  * les lots sont rassemblés comme en ligne (fusionnerLots) et comparés mot pour mot à la conv.
- *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… npm run essai:video -- <cas> <n messages> <modèle[:effort]>…
+ *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… pnpm essai:video <cas> <n messages> <modèle[:effort]>…
  * Sans modèle : les écrans seulement, dans ESSAI_ECRANS. ESSAI_FLOU (px) et ESSAI_QUALITE (JPEG) les dégradent. ESSAI_LOT :
  * le nombre d’écrans par lot (6, comme l’import).
  */
