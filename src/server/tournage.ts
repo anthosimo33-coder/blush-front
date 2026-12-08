@@ -20,7 +20,7 @@ import { relancer, utilisateurCourant } from "./donnees";
 import { estEquipe } from "./droits";
 import { verdictAffiche } from "./ecrans/rapport";
 import { env, estAdmin } from "./env";
-import { ErreurInvariant, estBudget } from "./erreurs";
+import { ErreurInvariant, estBudget, estCredit } from "./erreurs";
 import { voixDisponible } from "./ia/voix";
 import { definirQui, histoiresDuCompte, importer, metaDe, personnesDe, supprimerHistoire, UUID, type Meta } from "./histoires";
 import type { Consentement } from "./juridique";
@@ -211,7 +211,8 @@ export async function tournagesAffiches(): Promise<TournageAffiche[]> {
 /**
  * Où en est la lecture de la conv d’une conv de tournage. Prête : rien ne lui manque (manqueDe). En échec pour de bon :
  * une alerte sobre (la règle de l’âge, ou un rapport doux gardé : il ne se filme pas), ou une étape du verdict, du rapport ou de la mémoire en échec
- * (hors du budget de l’IA, qui la fait repartir après minuit) ; `erreur` dit laquelle et son code, jamais de contenu.
+ * (hors du budget de l’IA, qui la fait repartir après minuit, et du crédit épuisé, qui la fait repartir une fois revenu) ;
+ * `erreur` dit laquelle et son code, jamais de contenu.
  * Sinon, elle se lit encore.
  */
 async function statutDe(storyId: string): Promise<{ statut: StatutDuTournage; erreur: string | null }> {
@@ -219,7 +220,7 @@ async function statutDe(storyId: string): Promise<{ statut: StatutDuTournage; er
   if (verdict && enAlerteSobre(verdict.sortie)) return { statut: "echec", erreur: "alerte" };
   if (!(await manqueDe(storyId))) return { statut: "pret", erreur: null };
   const taches = await etatDesTaches(storyId, ["verdict", "rapport_plan", "rapport_chapitres", "memoire"]);
-  const echec = Object.values(taches).find((x) => x.status === "echec" && !estBudget(x.error));
+  const echec = Object.values(taches).find((x) => x.status === "echec" && !estBudget(x.error) && !estCredit(x.error));
   return echec ? { statut: "echec", erreur: `${echec.kind}:${echec.error ?? "inconnue"}` } : { statut: "en_lecture", erreur: null };
 }
 

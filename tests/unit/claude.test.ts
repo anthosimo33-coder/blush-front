@@ -22,6 +22,8 @@ vi.mock("@/server/budget", () => ({
 }));
 vi.mock("@/server/ia/usage", () => ({ noterCout: vi.fn(async () => {}) }));
 vi.mock("@/server/alertes", () => ({ alerter: vi.fn(async () => {}) }));
+/* L’alerte du crédit épuisé, une par heure (src/server/ia/credit.ts) : la limite simulée, sans base */
+vi.mock("@/server/limites", () => ({ sousLaLimite: vi.fn(async () => true) }));
 vi.mock("@/server/journal", async (original) => ({ ...(await original<typeof import("@/server/journal")>()), journal: vi.fn() }));
 
 import type { Requete } from "@prompts/lib/contextes";
@@ -30,6 +32,7 @@ import { controlerBudget, reserver } from "@/server/budget";
 import { avecEcheance } from "@/server/echeance";
 import { ErreurTache } from "@/server/erreurs";
 import { journal } from "@/server/journal";
+import { sousLaLimite } from "@/server/limites";
 import { appeler, cout, coutMaximal, definirFournisseur, prestataireSDK, type Avance, type Demande, type Ecoute, type Fournisseur, type MessageRecu } from "@/server/ia/claude";
 import { noterCout } from "@/server/ia/usage";
 
@@ -140,6 +143,30 @@ describe("appeler : l’envoi", () => {
       throw new Anthropic.InternalServerError(500, undefined, "panne", new Headers());
     });
     await expect(appeler(VERDICT, Format)).rejects.toBeInstanceOf(Anthropic.InternalServerError);
+  });
+
+  it("plus de crédit chez le prestataire (le solde épuisé, la facturation, un plafond de dépense) : ErreurTache « credit », l’équipe prévenue une fois par heure ; une autre 400 et une limite de débit remontent telles quelles", async () => {
+    const erreur = (statut: number, type: string, message: string, code?: string) => async (): Promise<MessageRecu> => {
+      throw Anthropic.APIError.generate(statut, { type: "error", error: { type, message, ...(code ? { details: { error_code: code } } : {}) } }, undefined, new Headers());
+    };
+    faux(
+      /* Le solde épuisé, tel qu’il est arrivé le 6 décembre 2026 : une 400 sans code, que seul son message distingue */
+      erreur(400, "invalid_request_error", "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."),
+      erreur(402, "billing_error", "Billing error"),
+      erreur(429, "rate_limit_error", "Spend limit reached", "enforced_spend_limit_reached"),
+      erreur(400, "invalid_request_error", "max_tokens: trop grand"),
+      erreur(429, "rate_limit_error", "Number of requests has exceeded your rate limit"),
+    );
+    vi.mocked(sousLaLimite).mockResolvedValueOnce(true).mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+    for (let k = 0; k < 3; k++) await expect(appeler(VERDICT, Format, { storyId: "histoire", etiquette: "verdict" })).rejects.toMatchObject({ code: "credit" });
+    await expect(appeler(VERDICT, Format)).rejects.toBeInstanceOf(Anthropic.BadRequestError);
+    await expect(appeler(VERDICT, Format)).rejects.toBeInstanceOf(Anthropic.RateLimitError);
+    /* Une alerte importante (mail et Telegram) pour les trois refus de l’heure, et une ligne au journal pour chacun, sans le message */
+    expect(alerter).toHaveBeenCalledTimes(1);
+    expect(alerter).toHaveBeenCalledWith("plus de crédit pour l’IA", expect.arrayContaining([expect.stringContaining("Ajouter des fonds")]), { importante: true });
+    expect(vi.mocked(journal).mock.calls.filter(([e]) => e === "plus de crédit pour l’IA")).toEqual(
+      Array.from({ length: 3 }, () => ["plus de crédit pour l’IA", { tache: "verdict" }, "alerte"]),
+    );
   });
 
   it("d’un bloc ou en flux : le flux pour les longues sorties (le rapport) et pour une sortie suivie, toujours écouté (ce qu’un arrêt en route a coûté)", async () => {

@@ -10,6 +10,7 @@ import { controlerBudget, reserver, type Payeur, type Reserve } from "../budget"
 import { delaiAppel, tempsRestant } from "../echeance";
 import { ErreurTache } from "../erreurs";
 import { auMieux, journal, journalErreur } from "../journal";
+import { creditEpuise, signalerLeCreditEpuise } from "./credit";
 import { fournisseurFactice, prestataireFactice, type RequeteFactice } from "./factice";
 import { noterCout } from "./usage";
 import { TEXTES } from "./textes.generated";
@@ -461,7 +462,8 @@ export type OptionsAppel = {
  * (sans conv : des captures, un lot, que n’importe qui peut lancer en rafale, sans compte ou d’un compte gratuit), ou un
  * appel sans compte, réserve d’abord ce qu’il peut coûter au plus dans le budget du jour de qui le paie (reserver,
  * src/server/budget.ts), rendu une fois l’appel fini : au-delà, « budget », sans rien appeler. Rendre la réservation ne
- * fait jamais échouer un appel déjà payé (auMieux) : sa lecture serait relue, et payée deux fois.
+ * fait jamais échouer un appel déjà payé (auMieux) : sa lecture serait relue, et payée deux fois. Plus de crédit chez
+ * le prestataire (creditEpuise, src/server/ia/credit.ts) : l’équipe est prévenue, et l’appel lève ErreurTache « credit ».
  */
 export async function appeler<S extends z.ZodType>(req: Requete, schema: S, options: OptionsAppel = {}): Promise<Appel<z.infer<S>>> {
   const payeur = await controlerBudget({ storyId: options.storyId, compte: options.compte, ...(options.payeur === undefined ? {} : { payeur: options.payeur }) });
@@ -527,6 +529,11 @@ async function envoyerEtLire<S extends z.ZodType>(
     if (partiel && !prestataire.gratuit) {
       journal("appel arrêté en route, son début noté", { tache: req.tache });
       await noter(partiel.usage, partiel.modele);
+    }
+    /* Plus de crédit chez le prestataire : l’équipe prévenue, et un code à soi, que la chaîne reprend une fois le crédit revenu */
+    if (creditEpuise(e)) {
+      await signalerLeCreditEpuise(etiquette ?? req.tache);
+      throw new ErreurTache("credit");
     }
     throw e;
   }

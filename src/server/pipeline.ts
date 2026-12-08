@@ -9,7 +9,7 @@ import { DUREES_MS } from "./avancement";
 import { GENRES_CHAINE, type Genre } from "./db/enums";
 import { avecEcheance, DUREE_FONCTION_S, echeancePour, tempsRestant } from "./echeance";
 import { dureeDeLaSuite, garderJusquALaLecture } from "./ecrans-gardes";
-import { ARRETS_DU_BUDGET, codeImprevu, ErreurTache, estBudget, estBudgetVoix, estRefus, type ArretDuBudget } from "./erreurs";
+import { ARRETS_DU_BUDGET, codeImprevu, ErreurTache, estBudget, estBudgetVoix, estCredit, estRefus, type ArretDuBudget } from "./erreurs";
 import type { Ligne, LigneComplete } from "./histoires";
 import { voixDisponible } from "./ia/voix";
 import { auMieux, journal, journalErreur } from "./journal";
@@ -162,9 +162,10 @@ export const RELANCES_MEMOIRE_MAX = 2;
 
 /**
  * La vraie mémoire en échec repart, et remplacera celle de secours que le chat lit en attendant : seulement après une
- * panne (pas un refus du modèle, qui reviendrait ; pas le budget du jour, qui a sa reprise), passé la pause, tant qu’il
- * reste des relances et la conv brute (elle s’efface au bout de 30 jours). Planifiée ici, la chaîne la reprend. À
- * l’ouverture du rapport (reparerLaChaine), et à chaque message du chat tant qu’il répond sur la mémoire de secours.
+ * panne (pas un refus du modèle, qui reviendrait ; pas le budget du jour ni le crédit épuisé, qui ont leur reprise),
+ * passé la pause, tant qu’il reste des relances et la conv brute (elle s’efface au bout de 30 jours). Planifiée ici, la
+ * chaîne la reprend. À l’ouverture du rapport (reparerLaChaine), et à chaque message du chat tant qu’il répond sur la
+ * mémoire de secours.
  */
 async function relancerLaMemoire(storyId: string): Promise<boolean> {
   const [faites, [story]] = await Promise.all([
@@ -179,7 +180,7 @@ async function relancerLaMemoire(storyId: string): Promise<boolean> {
       .where(eq(schema.stories.id, storyId)),
   ]);
   const [derniere] = faites;
-  if (!derniere || derniere.status !== "echec" || !story?.conv || estRefus(derniere.error) || estBudget(derniere.error)) return false;
+  if (!derniere || derniere.status !== "echec" || !story?.conv || estRefus(derniere.error) || estBudget(derniere.error) || estCredit(derniere.error)) return false;
   if (faites.length > RELANCES_MEMOIRE_MAX || Date.now() - derniere.updatedAt.getTime() < PAUSE_AVANT_RELANCE_MEMOIRE_MS) return false;
   await planifier(storyId, "memoire");
   journal("mémoire relancée", { histoire: storyId, relance: faites.length });
@@ -265,9 +266,10 @@ const DETRUIT_SON_ENTREE: ReadonlySet<Genre> = new Set(["memoire"]);
 /**
  * Le budget de l’IA du jour a arrêté l’étape avant l’appel (src/server/budget.ts) : elle passe en échec sur « budget »
  * (l’écran dit « BLUSH souffle un peu, réessaie demain »), sans user l’essai que `prendre` venait de compter. Pas
- * d’alerte : l’équipe est prévenue du budget lui-même. Elle repart après minuit (reprendreApresMinuit).
+ * d’alerte : l’équipe est prévenue du budget lui-même. Elle repart après minuit (reprendreApresMinuit). Le crédit épuisé
+ * chez le prestataire (« credit ») l’arrête de la même façon ; elle repart quand il revient (reprendreApresLeCredit).
  */
-async function suspendre(t: Tache, code: ArretDuBudget = "budget"): Promise<void> {
+async function suspendre(t: Tache, code: ArretDuBudget | "credit" = "budget"): Promise<void> {
   await db()
     .update(schema.tasks)
     .set({ status: "echec", error: code, attempts: sql`greatest(${schema.tasks.attempts} - 1, 0)`, updatedAt: new Date() })
@@ -313,10 +315,11 @@ async function reprendreApresMinuit(storyId: string): Promise<number> {
 
 /**
  * Ce que devient une tâche exécutée : finie, en échec (elle repartira, sauf au dernier essai), arrêtée par le budget de
- * l’IA du jour (la chaîne s’arrête : les étapes suivantes l’attendraient aussi), ou reportée par celui de la voix (le
- * vocal du rapport : la chaîne continue, la mémoire ne l’attend pas).
+ * l’IA du jour (la chaîne s’arrête : les étapes suivantes l’attendraient aussi), faute de crédit chez le prestataire
+ * (la chaîne s’arrête aussi), ou reportée par celui de la voix (le vocal du rapport : la chaîne continue, la mémoire ne
+ * l’attend pas).
  */
-type Issue = "finie" | "echec" | "budget" | "reportee";
+type Issue = "finie" | "echec" | "budget" | "credit" | "reportee";
 
 /** Les échecs de ces étapes touchent ce qu’on a promis (la lecture, le rapport, le chat) : leur alerte est importante (S-19). */
 const ALERTE_IMPORTANTE: ReadonlySet<Genre> = new Set(["verdict", "rapport_plan", "rapport_chapitres", "memoire"]);
@@ -378,6 +381,16 @@ async function executer(t: Tache): Promise<Issue> {
       await suspendre(t);
       return "budget";
     }
+    /*
+     * Plus de crédit chez le prestataire d’IA : l’équipe est déjà prévenue (signalerLeCreditEpuise), l’essai n’est pas
+     * usé, la chaîne s’arrête (les étapes suivantes échoueraient pareil), et le passage des 5 minutes la reprend une fois
+     * le crédit revenu (reprendreApresLeCredit)
+     */
+    if (e instanceof ErreurTache && estCredit(e)) {
+      journal("tâche arrêtée faute de crédit pour l’IA", { genre: t.kind, tache: t.id }, "alerte");
+      await suspendre(t, "credit");
+      return "credit";
+    }
     /* Le budget de la voix : ni alerte ni essai usé, le vocal repart après minuit (reprendreApresMinuit) */
     if (e instanceof ErreurTache && estBudgetVoix(e)) {
       journal("vocal reporté par le budget de la voix", { genre: t.kind, tache: t.id });
@@ -424,7 +437,7 @@ export async function executerChaine(storyId: string, { relais = 0 }: { relais?:
       const pris = await prendre(t.id);
       if (!pris) return;
       const issue = await executer(pris);
-      if (issue === "budget") return;
+      if (issue === "budget" || issue === "credit") return;
       if (issue === "echec") await pause(PAUSE_APRES_ECHEC_MS * pris.attempts);
     }
   });
@@ -493,6 +506,49 @@ async function reprendreLesEchecsPassagers(): Promise<string[]> {
   return reprises;
 }
 
+/*
+ * Le crédit épuisé chez le prestataire d’IA (src/server/ia/credit.ts) arrête les étapes sans user leurs essais
+ * (« credit »). Le passage des 5 minutes les reprend, pour un rapport payé ou un verdict qu’on attend, jusqu’à une
+ * semaine après. Tant qu’une étape s’est arrêtée sur lui il y a moins de 10 minutes (une plus longue que l’écart entre
+ * deux passages), le crédit manque sans doute encore : une seule repart, la plus récente, pour sonder (un appel refusé
+ * ne coûte rien). Sinon, toutes, CHAINES_PAR_VEILLE à chaque passage. Le crédit rechargé, la sonde passe au premier
+ * passage, et les autres suivent au suivant, avec leurs mails « rapport prêt ».
+ */
+const SONDE_DU_CREDIT_S = 600;
+const REPRISE_DU_CREDIT_S = 7 * 86400;
+
+/** Remet en attente les étapes arrêtées faute de crédit : une pour sonder tant qu’il manque, toutes une fois revenu. Rend leurs convs. */
+async function reprendreApresLeCredit(): Promise<string[]> {
+  const t = schema.tasks;
+  const arretees = and(eq(t.status, "echec"), eq(t.error, "credit"));
+  const [etat] = await db()
+    .select({ manque: sql<boolean>`coalesce(max(${t.updatedAt}) > now() - make_interval(secs => ${SONDE_DU_CREDIT_S}), false)` })
+    .from(t)
+    .where(arretees);
+  const candidates = await db()
+    .select({ id: t.id })
+    .from(t)
+    .where(
+      and(
+        arretees,
+        gt(t.updatedAt, sql`now() - make_interval(secs => ${REPRISE_DU_CREDIT_S})`),
+        repartPourDeBon,
+        or(eq(t.kind, "verdict"), sql`exists (select 1 from ${schema.stories} where ${schema.stories.id} = ${t.storyId} and ${schema.stories.debloqueLe} is not null)`),
+      ),
+    )
+    .orderBy(desc(t.updatedAt))
+    .limit(etat?.manque ? 1 : CHAINES_PAR_VEILLE);
+  if (!candidates.length) return [];
+  const ids = candidates.map((c) => c.id);
+  const reprises = await db()
+    .update(t)
+    .set({ status: "attente", error: null, updatedAt: new Date() })
+    .where(and(inArray(t.id, ids), arretees))
+    .returning({ storyId: t.storyId });
+  journal(etat?.manque ? "crédit de l’IA : une étape repart pour sonder" : "crédit de l’IA revenu : étapes reprises", { etapes: reprises.length });
+  return reprises.map((r) => r.storyId);
+}
+
 /**
  * Les chaînes restées en plan : une étape en attente depuis plus de 5 minutes qu’un essai peut encore faire ; une mise
  * à jour de la mémoire dont le chat s’est calmé (son heure venue : src/server/memoire-groupee.ts ; c’est ce passage qui
@@ -509,6 +565,8 @@ export async function reprendreLesChainesEnPlan(): Promise<number> {
   const t = schema.tasks;
   /* D’abord les échecs passagers, remis en attente : leurs chaînes repartent à ce passage (CHAI-2) */
   const passagers = await reprendreLesEchecsPassagers();
+  /* Puis ce que le crédit épuisé a arrêté : une étape pour sonder tant qu’il manque, toutes une fois revenu */
+  const apresLeCredit = await reprendreApresLeCredit();
   const lignes = await db()
     .select({ storyId: t.storyId })
     .from(t)
@@ -534,7 +592,7 @@ export async function reprendreLesChainesEnPlan(): Promise<number> {
     .groupBy(t.storyId)
     .orderBy(desc(sql`max(${t.updatedAt})`))
     .limit(CHAINES_PAR_VEILLE);
-  const convs = [...new Set([...passagers, ...lignes.map((l) => l.storyId)])];
+  const convs = [...new Set([...passagers, ...apresLeCredit, ...lignes.map((l) => l.storyId)])];
   const reprises = await Promise.all(convs.map((id) => passerLaMain(id, 1)));
   return reprises.filter(Boolean).length;
 }
