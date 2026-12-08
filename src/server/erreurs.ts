@@ -35,6 +35,12 @@ export type CodeTache =
   | "delai"
   /* Le budget de l’IA du jour est atteint (src/server/budget.ts) : l’appel n’est pas parti */
   | "budget"
+  /*
+   * Le compte du prestataire d’IA n’a plus de crédit, ou a touché son plafond de dépense (creditEpuise,
+   * src/server/ia/credit.ts) : rien ne passe avant qu’on recharge. L’équipe est prévenue, l’étape repart seule une fois
+   * le crédit revenu (reprendreApresLeCredit, src/server/pipeline.ts). L’écran, lui, y voit une panne.
+   */
+  | "credit"
   /* Le budget de la voix (src/server/ia/voix.ts) arrête le vocal du rapport : il repart après minuit, la chaîne continue */
   | "voix_budget"
   /* La voix n’a pas dit le vocal du rapport (ErreurVoix : « voix_429 », « voix_delai »…) */
@@ -78,6 +84,9 @@ export const estBudget = (e: ErreurTache | string | null | undefined): boolean =
 
 /** Le budget de la voix a arrêté le vocal du rapport (une erreur, ou le code gardé en base) : il repart après minuit, sans user ses essais. */
 export const estBudgetVoix = (e: ErreurTache | string | null | undefined): boolean => (typeof e === "string" ? e : e?.code) === "voix_budget";
+
+/** Plus de crédit chez le prestataire d’IA a arrêté cette étape (une erreur, ou le code gardé en base) : elle repart quand il revient, sans user ses essais. */
+export const estCredit = (e: ErreurTache | string | null | undefined): boolean => (typeof e === "string" ? e : e?.code) === "credit";
 
 /**
  * Le code d’une erreur imprévue d’une étape (pas une ErreurTache), gardé avec la tâche (tasks.error) et dit dans

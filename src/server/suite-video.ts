@@ -10,7 +10,7 @@ import * as coffre from "./coffre";
 import { db, schema } from "./db";
 import { tempsRestant } from "./echeance";
 import { DUREE_D_UN_LOT_MS } from "./ecrans-gardes";
-import { ErreurTache, estBudget, estRefus } from "./erreurs";
+import { ErreurTache, estBudget, estCredit, estRefus } from "./erreurs";
 import { completerLaConv } from "./histoires";
 import { ErreurImport } from "./import";
 import { noterLaSuite } from "./imports";
@@ -108,8 +108,11 @@ export async function lireLaSuite(storyId: string, surAvance?: (faits: number, t
     };
     const issues = await Promise.allSettled([lePremier.then(lecteur), ...Array.from({ length: Math.min(LECTEURS_DE_LOTS - 1, autres.length) }, lecteur)]);
     const echecs = issues.flatMap((i) => (i.status === "rejected" ? [i.reason as unknown] : []));
-    /* Le budget du jour d’abord : l’étape attend minuit sans user un essai, au lieu d’échouer sur la panne d’un autre lot */
-    const [echec] = [...echecs.filter((e) => e instanceof ErreurTache && estBudget(e)), ...echecs];
+    /*
+     * Le budget du jour ou le crédit épuisé d’abord : l’étape attend minuit, ou le crédit, sans user un essai, au lieu
+     * d’échouer sur la panne d’un autre lot
+     */
+    const [echec] = [...echecs.filter((e) => e instanceof ErreurTache && (estBudget(e) || estCredit(e))), ...echecs];
     if (echec !== undefined) throw echec;
   }
   return completer(storyId, suite);
@@ -145,7 +148,7 @@ async function lireUnLot(storyId: string, suite: typeof schema.suitesVideo.$infe
        * Jamais un code à nous à la place de celui du prestataire : « api:529 » (une surcharge) se reprend seul 10 minutes
        * après, un code inconnu de ECHEC_PASSAGER laissait le verdict d’un acheteur en échec pour de bon
        */
-      if ((e instanceof ErreurTache && (estBudget(e) || e.code === "delai")) || essai >= ESSAIS_PAR_LOT) throw e;
+      if ((e instanceof ErreurTache && (estBudget(e) || estCredit(e) || e.code === "delai")) || essai >= ESSAIS_PAR_LOT) throw e;
       await pause(PAUSE_ENTRE_DEUX_ESSAIS_MS);
     }
   }

@@ -6,7 +6,7 @@ import type { CleJson, CleRoute, ReponseErreur, Routes } from "@/types/api";
 import { AIDE_SANS_BULLES } from "@/contenu/aide";
 import { codePublic, ERREURS_API, type CodeErreur } from "@/types/erreurs-api";
 import { alerter } from "./alertes";
-import { ErreurPublique, ErreurTache, estBudget } from "./erreurs";
+import { ErreurPublique, ErreurTache, estBudget, estCredit } from "./erreurs";
 import { journal, journalErreur } from "./journal";
 import { signalerUnePanne } from "./pannes";
 
@@ -59,8 +59,8 @@ export type ContexteDErreur = { route?: CleRoute; alerte?: AlerteDErreur };
  * Ce que l’équipe apprend d’une erreur levée pendant une route, jamais son message ni ses détails : le message d’une
  * erreur SQL cite ses paramètres (un email), celui d’un JSON illisible un morceau du contenu. Une ErreurPublique est
  * attendue : rien. Une erreur d’étape : son code interne (« refus:cyber », « delai »), au journal, et à l’équipe avec
- * `alerte` ; sauf le budget de l’IA atteint, dont l’équipe est déjà prévenue (src/server/budget.ts). Le reste, une
- * panne : son nom et son code seulement (« DrizzleQueryError », « ErreurInvariant » et « stories:curseur:aucune_ligne »,
+ * `alerte` ; sauf le budget de l’IA atteint et le crédit épuisé, dont l’équipe est déjà prévenue (src/server/budget.ts,
+ * src/server/ia/credit.ts). Le reste, une panne : son nom et son code seulement (« DrizzleQueryError », « ErreurInvariant » et « stories:curseur:aucune_ligne »,
  * journalErreur, src/server/journal.ts), puis, avec la clé de la route, comptée pour le jour et à l’équipe si c’est sa
  * première du jour (signalerUnePanne, src/server/pannes.ts). Chaque ligne nomme la route (`route`, sa clé du contrat).
  * La ligne du journal s’écrit tout de suite (avant la première attente) ; la promesse ne rejette jamais.
@@ -69,7 +69,7 @@ export async function signalerErreur(e: unknown, { route, alerte }: ContexteDErr
   if (e instanceof ErreurPublique) return;
   if (e instanceof ErreurTache) {
     journal("route /api en échec", { route, code: e.code }, estBudget(e) ? "alerte" : "erreur");
-    if (alerte && !estBudget(e)) await alerter(alerte.sujet, [...alerte.lignes, `Erreur : ${e.code}`]);
+    if (alerte && !estBudget(e) && !estCredit(e)) await alerter(alerte.sujet, [...alerte.lignes, `Erreur : ${e.code}`]);
     return;
   }
   journalErreur("route /api en panne", e, { route });
