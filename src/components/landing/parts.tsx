@@ -36,7 +36,9 @@ export function SousLeBouton({ retour, surRose = false }: { retour: Retour; surR
     return (
       <>
         {!surRose && <NoteDesAvis />}
-        <span className={cn("text-note font-extrabold", surRose ? "text-white" : "text-grey", NOTE_DES_AVIS && !surRose ? "mt-1.5" : "mt-3.5")}>{cta.note}</span>
+        <span className={cn("text-note font-extrabold [text-wrap:balance]", surRose ? "text-white" : "text-grey", NOTE_DES_AVIS && !surRose ? "mt-1.5" : "mt-3.5")}>
+          {cta.note}
+        </span>
       </>
     );
   return (

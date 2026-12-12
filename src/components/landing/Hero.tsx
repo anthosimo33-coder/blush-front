@@ -12,7 +12,8 @@ import { Container, CtaButton, SousLeBouton } from "./parts";
  * dit plus que tu crois. »
  */
 
-const GLOW = "pointer-events-none absolute left-1/2 top-0 -z-10 h-[640px] w-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,white,rgba(255,255,255,0))]";
+/** La lueur blanche derrière le haut de la page (aussi celle du haut proposé le 12 décembre, HautChat.tsx). */
+export const GLOW = "pointer-events-none absolute left-1/2 top-0 -z-10 h-[640px] w-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,white,rgba(255,255,255,0))]";
 
 /** `children` : ce qui suit dans le héros (les convs qui défilent). `retour` : qui revient (cta.ts). */
 export function Hero({ retour, children }: { retour: Retour; children?: ReactNode }) {
@@ -45,8 +46,8 @@ export function Hero({ retour, children }: { retour: Retour; children?: ReactNod
   );
 }
 
-/** Une expression du titre dans une bulle : reçue (rose BLUSH, à gauche) ou envoyée par toi (bleue, qui arrive après). */
-function Said({ me = false, children }: { me?: boolean; children: string }) {
+/** Une expression du titre dans une bulle : reçue (rose BLUSH, à gauche) ou envoyée par toi (bleue, qui arrive après). Aussi « BLUSH » dans le titre de HautChat.tsx. */
+export function Said({ me = false, children }: { me?: boolean; children: string }) {
   const r = me ? 1.5 : -2;
   return (
     <span
