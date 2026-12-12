@@ -3,7 +3,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 /*
  * Les tests sans base : des règles pures (tests/unit), les lectures de conv de prompts/lib, les scripts de vérification.
- * Ils forment le projet `unit`, que `npm run test:unit` lance sans Postgres avec le projet `client` (plus bas). Les
+ * Ils forment le projet `unit`, que `pnpm test:unit` lance sans Postgres avec le projet `client` (plus bas). Les
  * autres fichiers de tests/ gardent leur nom : la liste les désigne. Un test qui touche à la base va dans le projet
  * `db`, ailleurs que dans cette liste.
  */
@@ -56,7 +56,7 @@ export default defineConfig({
       BLUSH_ALERTES: "equipe@blush.test",
     },
     /*
-     * La couverture (`npm run check` et `npm run couverture`, donc la CI) : le code de src, ts et tsx, fichiers jamais
+     * La couverture (`pnpm check` et `pnpm couverture`, donc la CI) : le code de src, ts et tsx, fichiers jamais
      * chargés compris, sans les textes générés des prompts ni les outils de l’équipe (/apercu, /styleguide, jamais en
      * ligne). Les seuils sont ceux mesurés au lot 9a (66,6 % des instructions, 59,7 % des branches, 59,9 % des fonctions,
      * 68,0 % des lignes), arrondis à l’unité en dessous : une baisse fait échouer la commande. Ils se relèvent quand la

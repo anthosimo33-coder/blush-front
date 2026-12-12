@@ -52,7 +52,7 @@ export async function livrerLePaiement(mode: Fournisseur["mode"], p: PaiementWho
         "paiement : encaissé sans achat connu",
         [
           `Le paiement ${p.id} (${p.total ?? "?"} centimes, statut « ${p.statut} ») ne dit pas quel achat il paie (metadata.achat ${p.achat ? "inconnu en base" : "absent"}) : rien n’est livré.`,
-          "À regarder chez Whop : qui a payé et quoi, puis livrer à la main (npm run acces) ou rembourser.",
+          "À regarder chez Whop : qui a payé et quoi, puis livrer à la main (pnpm acces) ou rembourser.",
         ],
         { importante: true },
       ),
@@ -258,7 +258,7 @@ export async function recevoirWebhook(corps: string, entetes: Headers): Promise<
         "paiement : encaissé mais illisible",
         [
           `Le webhook ${v.id} annonce un paiement réussi qu’on ne sait pas lire (${lu.action.faire === "rien" ? lu.action.pourquoi : ""}) : rien n’est livré.`,
-          "À regarder chez Whop, puis livrer à la main (npm run acces) ou rembourser.",
+          "À regarder chez Whop, puis livrer à la main (pnpm acces) ou rembourser.",
         ],
         { importante: true },
       ),

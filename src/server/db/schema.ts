@@ -881,7 +881,7 @@ export const actionsEquipe = pgTable(
   "actions_equipe",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    /** Le compte de l’équipe qui l’a faite, ou null : l’outil du terminal (npm run acces), ou un compte effacé depuis. */
+    /** Le compte de l’équipe qui l’a faite, ou null : l’outil du terminal (pnpm acces), ou un compte effacé depuis. */
     parId: uuid("par_id").references(() => users.id, { onDelete: "set null" }),
     action: text("action", { enum: ACTIONS_EQUIPE }).notNull(),
     /** Le compte qui l’a reçue (des bulles, une conv débloquée), ou null : une invitation de la liste d’attente. */

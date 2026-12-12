@@ -8,7 +8,7 @@ import { dossierDeLaFile, etatDeLaFile } from "../../scripts/file-d-attente.mjs"
 
 /*
  * La file d’attente des suites lourdes (scripts/file-d-attente.mjs), à plusieurs processus, comme sur le poste : chaque
- * test lance de vrais processus node (la commande de la file, telle que npm run la lance), chacun avec sa « suite », un
+ * test lance de vrais processus node (la commande de la file, telle que pnpm la lance), chacun avec sa « suite », un
  * petit programme qui note dans un journal quand il commence et quand il finit, et attend que le test le libère. Le
  * journal dit qui a tourné, dans quel ordre, et combien à la fois ; etatDeLaFile dit les places et les tickets.
  *
@@ -21,7 +21,7 @@ import { dossierDeLaFile, etatDeLaFile } from "../../scripts/file-d-attente.mjs"
  * (des groupes à eux, tués d’un coup) même s’il échoue ; ils tournent ensemble, dans n’importe quel ordre.
  */
 
-/** Le script de la file, tel que npm run le lance. */
+/** Le script de la file, tel que pnpm le lance. */
 const SCRIPT = fileURLToPath(new URL("../../scripts/file-d-attente.mjs", import.meta.url));
 
 /** La racine du dépôt, où lire les vraies commandes de package.json. */
@@ -42,7 +42,7 @@ const QUATRE_HEURES = 4 * 60 * 60 * 1000;
 /** Une fin sans erreur. */
 const OK = { code: 0, signal: null };
 
-/** Les réglages de la file (et ce qui la ferait sauter) que le test ne laisse pas passer de son propre environnement : il tourne lui-même dans npm run check, ou dans la CI. */
+/** Les réglages de la file (et ce qui la ferait sauter) que le test ne laisse pas passer de son propre environnement : il tourne lui-même dans pnpm check, ou dans la CI. */
 const REGLAGES = ["BLUSH_SANS_FILE", "GITHUB_ACTIONS", "BLUSH_FILE_TENUE", "BLUSH_FILE_PLACES", "BLUSH_FILE_MAX_MIN", "BLUSH_FILE_DOSSIER", "PWDEBUG", "CI", "npm_lifecycle_event"];
 
 /**
@@ -104,9 +104,9 @@ function vivant(pid: number): boolean {
   }
 }
 
-/** L’environnement du test sans les réglages de la file (REGLAGES), ni les rappels de mise à jour de npm. */
+/** L’environnement du test sans les réglages de la file (REGLAGES), ni les rappels de mise à jour de pnpm et de npm. */
 function envPropre(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env, NO_UPDATE_NOTIFIER: "1", npm_config_update_notifier: "false" };
+  const env: NodeJS.ProcessEnv = { ...process.env, NO_UPDATE_NOTIFIER: "1", npm_config_update_notifier: "false", PNPM_CONFIG_UPDATE_NOTIFIER: "false" };
   for (const cle of REGLAGES) delete env[cle];
   return env;
 }
@@ -191,8 +191,8 @@ function terrain(onTestFinished: (fn: () => void) => void) {
       const commande = o.commande ?? [process.execPath, suite, journal, fins, nom, o.code ?? "0", String(o.duree ?? 0), ...(o.extra ?? [])];
       return demarrer(nom, process.execPath, [...(o.horloge ? ["--require", horloges[o.horloge]] : []), SCRIPT, ...(o.args ?? ["--", ...commande])], { env: o.env });
     },
-    /** npm dans un projet à soi. */
-    npm: (projet: string, args: string[]) => demarrer(`npm ${args.join(" ")}`, "npm", args, { cwd: projet }),
+    /** pnpm dans un projet à soi. */
+    pnpm: (projet: string, args: string[]) => demarrer(`pnpm ${args.join(" ")}`, "pnpm", args, { cwd: projet }),
     /** Un processus vivant qui ne fait rien : le titulaire d’un verrou ou d’une place posés par le test. */
     temoin: () => demarrer("témoin", process.execPath, ["-e", "setInterval(() => {}, 1000)"]),
     liberer: (nom: string) => writeFileSync(join(fins, nom), ""),
@@ -568,7 +568,7 @@ describe.concurrent("la file d’attente des suites lourdes, à plusieurs proces
   );
 
   it(
-    "par npm : les arguments arrivent jusqu’à la suite (check --, e2e --, test, couverture), e2e -- --ui passe hors file, et le script tourne par un lien symbolique",
+    "par pnpm : les arguments arrivent jusqu’à la suite (check, e2e, test, couverture), e2e --ui passe hors file, et le script tourne par un lien symbolique",
     { timeout: 240_000 },
     async ({ expect, onTestFinished }) => {
       const t = terrain(onTestFinished);
@@ -596,25 +596,25 @@ describe.concurrent("la file d’attente des suites lourdes, à plusieurs proces
               .map((l) => JSON.parse(l) as string[])
           : [];
       for (const args of [
-        ["run", "check", "--", "--reporter=dot", "-t", "un nom à espaces"],
-        ["run", "e2e", "--", "--project=webkit-iphone", "--grep", "a b"],
-        ["test", "--", "tests/unit/un.test.ts"],
-        ["run", "couverture", "--", "--reporter=dot"],
+        ["check", "--reporter=dot", "-t", "un nom à espaces"],
+        ["e2e", "--project=webkit-iphone", "--grep", "a b"],
+        ["test", "tests/unit/un.test.ts"],
+        ["couverture", "--reporter=dot"],
       ])
-        expect(await t.npm(projet, args).fin()).toEqual(OK);
+        expect(await t.pnpm(projet, args).fin()).toEqual(OK);
       expect(lus()).toEqual([
         ["check:suite", "--reporter=dot", "-t", "un nom à espaces"],
         ["playwright", "test", "--project=webkit-iphone", "--grep", "a b"],
         ["vitest", "run", "tests/unit/un.test.ts"],
         ["vitest", "run", "--coverage", "--reporter=dot"],
       ]);
-      /* Une place prise : e2e -- --ui part tout de suite, check attend son tour */
+      /* Une place prise : e2e --ui part tout de suite, check attend son tour */
       const h = t.lancer("H");
       await t.attendreDebut("H");
-      expect(await t.npm(projet, ["run", "e2e", "--", "--ui"]).fin()).toEqual(OK);
+      expect(await t.pnpm(projet, ["e2e", "--ui"]).fin()).toEqual(OK);
       expect(lus().at(-1)).toEqual(["playwright", "test", "--ui"]);
-      const check = t.npm(projet, ["run", "check"]);
-      await attendreQue("le ticket de npm run check", () => t.etat().tickets.some((x) => x.quoi === "npm run check"));
+      const check = t.pnpm(projet, ["check"]);
+      await attendreQue("le ticket de pnpm check", () => t.etat().tickets.some((x) => x.quoi === "pnpm check"));
       await attendre(CALME_MS);
       expect(lus()).toHaveLength(5);
       process.kill(t.etat().tickets[0]!.pid!, "SIGTERM");
@@ -626,7 +626,7 @@ describe.concurrent("la file d’attente des suites lourdes, à plusieurs proces
   );
 
   it(
-    "npm run file (--etat) lit sans rien changer ; le dossier de la file naît en 1777, et renaît s’il disparaît pendant l’attente",
+    "pnpm file (--etat) lit sans rien changer ; le dossier de la file naît en 1777, et renaît s’il disparaît pendant l’attente",
     { timeout: 240_000 },
     async ({ expect, onTestFinished }) => {
       const t = terrain(onTestFinished);

@@ -41,7 +41,8 @@ const CLES_DE_MAILS = ["RESEND_API_KEY", "RESEND_API_KEY_CODES"];
 
 export default async function preparerLaBase(projet: TestProject): Promise<void> {
   const cles = CLES_DE_MAILS.filter((cle) => process.env[cle]);
-  if (cles.length) throw new Error(`${cles.join(" et ")} dans l’environnement des tests : de vrais mails partiraient. Lance les tests sans (env -u ${cles.join(" -u ")} npm test)`);
+  if (cles.length)
+    throw new Error(`${cles.join(" et ")} dans l’environnement des tests : de vrais mails partiraient. Lance les tests sans (env -u ${cles.join(" -u ")} pnpm test)`);
   const url = new URL(String(projet.config.env.DATABASE_URL));
   /* Une base choisie (DATABASE_URL_TEST) est à ce dossier : on peut la migrer */
   const choisie = !!process.env.DATABASE_URL_TEST;
@@ -85,7 +86,7 @@ export default async function preparerLaBase(projet: TestProject): Promise<void>
       if (manquantes.length)
         throw new Error(
           `la base ${nom}, celle de tous les dossiers du projet, n’a pas ${manquantes.join(", ")} : la migrer changerait la base des autres dossiers. ` +
-            `Donne à ce dossier sa propre base : DATABASE_URL_TEST=postgres://${serveur.host}/${nom}_<nom> npm test`,
+            `Donne à ce dossier sa propre base : DATABASE_URL_TEST=postgres://${serveur.host}/${nom}_<nom> pnpm test`,
         );
       return;
     }

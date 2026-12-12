@@ -56,7 +56,7 @@ export async function compteDe(email: string): Promise<{ id: string; bulles: num
 }
 
 /**
- * Débloque le rapport de la dernière conv du compte, comme un achat livré ou l’outil de l’équipe (`npm run acces`), sans
+ * Débloque le rapport de la dernière conv du compte, comme un achat livré ou l’outil de l’équipe (`pnpm acces`), sans
  * relancer la chaîne : elle repart à l’ouverture du rapport (reparerLaChaine). Le compte doit avoir une conv.
  */
 export async function debloquerLaConv(email: string): Promise<void> {

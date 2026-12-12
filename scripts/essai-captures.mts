@@ -1,7 +1,7 @@
-#!/usr/bin/env -S npx tsx --conditions=react-server
+#!/usr/bin/env -S pnpm exec tsx --conditions=react-server
 /*
  * Le prompt 01 (lire des captures) avec le VRAI modèle, comparé mot pour mot à la vérité (prompts/evals/captures/fabriquer.mjs).
- *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… npm run essai:captures -- <dossier des captures> [ordre=1,2,3…]
+ *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… pnpm essai:captures <dossier des captures> [ordre=1,2,3…]
  * Le dossier se lit depuis le dossier où la commande est tapée.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";

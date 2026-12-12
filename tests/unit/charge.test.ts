@@ -5,7 +5,7 @@ import { CATALOGUE } from "@/contenu/offres";
 import { depuisFichier } from "@/server/import";
 
 /*
- * Le test de charge (scripts/charge.mjs, `npm run charge`) : ce qui se vérifie sans serveur. Ses options, ses centiles,
+ * Le test de charge (scripts/charge.mjs, `pnpm charge`) : ce qui se vérifie sans serveur. Ses options, ses centiles,
  * son bocal à cookies, la conv inventée (lue par le vrai lecteur des exports) et la forme de son rapport. Le parcours
  * lui-même tourne contre le build de production (README, « Le test de charge »).
  */

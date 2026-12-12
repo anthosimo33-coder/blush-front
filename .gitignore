@@ -12,7 +12,7 @@
 
 # testing
 /coverage
-# les tests de bout en bout : résultats, traces, rapports, boîte à mails (npm run e2e)
+# les tests de bout en bout : résultats, traces, rapports, boîte à mails (pnpm e2e)
 /test-results/
 /playwright-report*/
 /blob-report/
@@ -39,7 +39,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-# la configuration de dev, fictive (npm run dev)
+# la configuration de dev, fictive (pnpm dev)
 !.env.example
 
 # vercel

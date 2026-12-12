@@ -105,7 +105,7 @@ const CARTES = ["README.md", "BACKEND.md", "AGENTS.md"] as const;
 /** Les noms cités entre accents graves qui ne sont pas du code : une commande du terminal. */
 const HORS_DU_CODE = new Set(["uptime"]);
 
-/** Tout le texte du code et de sa configuration (src, scripts, tests, prompts/lib, .github, les fichiers de la racine), sans ce fichier. */
+/** Tout le texte du code et de sa configuration (src, scripts, tests, prompts/lib, .github, les fichiers de la racine, dont pnpm-workspace.yaml mais pas le verrou de pnpm), sans ce fichier. */
 function texteDuCode(): string {
   const morceaux: string[] = [];
   const lire = (chemin: string) => morceaux.push(readFileSync(chemin, "utf8"));
@@ -118,7 +118,8 @@ function texteDuCode(): string {
     }
   };
   for (const dossier of ["src", "scripts", "tests", "prompts/lib", ".github"]) parcourir(join(RACINE, dossier));
-  for (const e of readdirSync(RACINE, { withFileTypes: true })) if (e.isFile() && /\.(ts|mts|mjs|json)$/.test(e.name)) lire(join(RACINE, e.name));
+  for (const e of readdirSync(RACINE, { withFileTypes: true }))
+    if (e.isFile() && (/\.(ts|mts|mjs|json)$/.test(e.name) || e.name === "pnpm-workspace.yaml")) lire(join(RACINE, e.name));
   return morceaux.join("\n");
 }
 

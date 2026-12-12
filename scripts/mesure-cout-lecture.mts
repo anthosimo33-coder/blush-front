@@ -1,8 +1,8 @@
-#!/usr/bin/env -S npx tsx --conditions=react-server
+#!/usr/bin/env -S pnpm exec tsx --conditions=react-server
 /*
  * Ce que coûte une lecture payée, étape par étape, avec le VRAI modèle : une conv traverse la chaîne entière (verdict,
  * plan, chapitres, vocal, mémoire) sur la base de DATABASE_URL, comme un rapport débloqué, puis tout est effacé.
- *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… npx tsx --conditions=react-server scripts/mesure-cout-lecture.mts \
+ *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… pnpm exec tsx --conditions=react-server scripts/mesure-cout-lecture.mts \
  *     <conv.txt> <moi> <pronom de l’autre> <devinette> <objectif> estimer|lancer [plafond en dollars]
  * « estimer » ne paie rien : il compte les jetons d’entrée de chaque appel (count_tokens, gratuit) et en tire un coût
  * probable. « lancer » fait la vraie lecture ; avant chaque appel, il regarde ce que la base a déjà noté (ai_usage,

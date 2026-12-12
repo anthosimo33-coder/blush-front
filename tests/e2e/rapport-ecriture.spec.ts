@@ -18,7 +18,7 @@ import {
 } from "./aide";
 
 /*
- * Le rapport qui s’écrit. Il se débloque après le verdict (comme un achat livré, ou `npm run acces`) : la suite part à
+ * Le rapport qui s’écrit. Il se débloque après le verdict (comme un achat livré, ou `pnpm acces`) : la suite part à
  * la prochaine ouverture du rapport, et l’écran montre l’écriture jusqu’à ce que les huit chapitres soient là.
  * Le modèle factice écrit en quelques secondes : le suivi de l’écran (GET /api/rapport, toutes les 2 secondes) est
  * retenu le temps de regarder l’écriture, puis relâché. Une écriture en échec, elle, se dit, et se relance.

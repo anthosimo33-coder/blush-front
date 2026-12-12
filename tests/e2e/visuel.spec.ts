@@ -47,9 +47,9 @@ import {
  * La référence visuelle des écrans de la production : chaque état qui compte, atteint par le vrai back-end (le modèle
  * factice, la base des tests), puis capturé en entier et comparé au pixel près. De quoi vérifier qu’un changement du
  * code ne change rien à ce que voit quelqu’un : les captures d’abord, puis la comparaison après le changement.
- *   npm run e2e:build
- *   E2E_VISUEL_DIR=<dossier> E2E_PORT=3520 E2E_DB=blush_e2e_visuel npm run e2e:visuel -- --update-snapshots   les captures
- *   E2E_VISUEL_DIR=<dossier> E2E_PORT=3520 E2E_DB=blush_e2e_visuel npm run e2e:visuel                         la comparaison
+ *   pnpm e2e:build
+ *   E2E_VISUEL_DIR=<dossier> E2E_PORT=3520 E2E_DB=blush_e2e_visuel pnpm e2e:visuel --update-snapshots   les captures
+ *   E2E_VISUEL_DIR=<dossier> E2E_PORT=3520 E2E_DB=blush_e2e_visuel pnpm e2e:visuel                         la comparaison
  * Le dossier est hors du dépôt : les captures dépendent des polices et des navigateurs de la machine. On compare sur la
  * même machine, et loin de minuit à Paris (le serveur dit « aujourd’hui » d’après la vraie date). Sans E2E_VISUEL_DIR,
  * ce fichier ne tourne pas (playwright.config.ts) ; avec, les tests passent un à un (le tableau de bord vide la base).

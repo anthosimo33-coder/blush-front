@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * La file d’attente des suites lourdes (npm run check, npm test, la couverture, npm run e2e:build, npm run e2e, la
+ * La file d’attente des suites lourdes (pnpm check, pnpm test, la couverture, pnpm e2e:build, pnpm e2e, la
  * référence visuelle, la galerie, le banc de fluidité), partagée par toutes les copies de travail et toutes les
  * sessions de ce poste : une seule à la fois par défaut. Sur un poste où plusieurs sessions tournent, quatre suites
  * lancées ensemble se battent pour le processeur et la mémoire (le 3 novembre 2026 : 12 cœurs, 24 Go, une charge de
@@ -48,7 +48,7 @@
  *   seule de la galerie (--page, sans navigateur). CI=1 ne suffit pas : les sessions le posent aussi en local ;
  * - BLUSH_FILE_TENUE : posée pour la commande lancée, pour qu’une suite lourde lancée de l’intérieur ne se mette pas à
  *   attendre sa propre place.
- * `node scripts/file-d-attente.mjs --etat` (npm run file) dit qui tourne et qui attend, sans rien changer.
+ * `node scripts/file-d-attente.mjs --etat` (pnpm file) dit qui tourne et qui attend, sans rien changer.
  */
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -163,7 +163,7 @@ function sousVerrou(dossier, travail) {
     if (attendu > VERROU_ATTENTE_MAX_MS) {
       throw Object.assign(
         new Error(
-          `le verrou de la file (${verrou}) est pris depuis plus de ${VERROU_ATTENTE_MAX_MS / 1000} s et ne peut pas être repris : à effacer à la main s’il n’est à personne (npm run file dit qui tourne et qui attend)`,
+          `le verrou de la file (${verrou}) est pris depuis plus de ${VERROU_ATTENTE_MAX_MS / 1000} s et ne peut pas être repris : à effacer à la main s’il n’est à personne (pnpm file dit qui tourne et qui attend)`,
         ),
         { code: "EVERROU" },
       );
@@ -493,9 +493,7 @@ async function prendrePlace({ racine, places, plafond, quoi, ou, dire }) {
         const enCours = vu.enCours
           .map((p) => `${p.quoi} dans ${p.ou} (processus ${p.pid}, depuis ${Math.round((maintenant - p.depuis) / 60_000)} min${p.compte ? "" : ", au-delà de son plafond"})`)
           .join(", ");
-        dire(
-          `En file d’attente des suites lourdes, n° ${vu.position + 1} sur ${vu.attente}${enCours ? ` ; en cours : ${enCours}` : ""}. npm run file dit qui tourne et qui attend.`,
-        );
+        dire(`En file d’attente des suites lourdes, n° ${vu.position + 1} sur ${vu.attente}${enCours ? ` ; en cours : ${enCours}` : ""}. pnpm file dit qui tourne et qui attend.`);
       }
       await new Promise((r) => setTimeout(r, REGARD_MS + Math.floor(Math.random() * REGARD_HASARD_MS)));
     }
@@ -608,7 +606,7 @@ function lancer(commande, place) {
   });
 }
 
-/** npm run file : les places (et ce que le prochain regard en fera), puis les tickets, dans leur ordre. */
+/** pnpm file : les places (et ce que le prochain regard en fera), puis les tickets, dans leur ordre. */
 function afficherEtat({ places, tickets }) {
   const maintenant = Date.now();
   const minutes = (t) => Math.round((maintenant - t) / 60_000);
@@ -663,12 +661,12 @@ async function principal(args) {
     const places = Math.max(1, Number.parseInt(process.env.BLUSH_FILE_PLACES ?? "", 10) || 1);
     const minutes = Number.parseFloat(process.env.BLUSH_FILE_MAX_MIN ?? "");
     const plafond = Math.round((minutes > 0 ? minutes : PLAFOND_MIN) * 60_000);
-    const quoi = process.env.npm_lifecycle_event ? `npm run ${process.env.npm_lifecycle_event}` : commande.join(" ");
+    const quoi = process.env.npm_lifecycle_event ? `pnpm ${process.env.npm_lifecycle_event}` : commande.join(" ");
     /* Une panne de la file ne bloque jamais le travail : la suite part sans place, avec un avertissement */
     try {
       place = await prendrePlace({ racine, places, plafond, quoi, ou: process.cwd(), dire: (m) => console.error(m) });
     } catch (e) {
-      console.error(`La file d’attente des suites lourdes est en panne (${e.message}) : la suite part sans attendre. npm run file dit où en est la file.`);
+      console.error(`La file d’attente des suites lourdes est en panne (${e.message}) : la suite part sans attendre. pnpm file dit où en est la file.`);
     }
   }
   try {
@@ -677,7 +675,7 @@ async function principal(args) {
     try {
       place?.rendre();
     } catch (e) {
-      console.error(`La place n’a pas pu être rendue : ${e.message} (npm run file dit où en est la file).`);
+      console.error(`La place n’a pas pu être rendue : ${e.message} (pnpm file dit où en est la file).`);
     }
   }
 }
