@@ -1,10 +1,10 @@
 /*
- * Le haut de la landing (/), une proposition du 12 décembre 2026 : tenir la promesse des pubs Meta réalignées (la V8)
+ * Le haut de la landing (/), proposé et retenu le 12 décembre 2026 : tenir la promesse des pubs Meta réalignées (la V8)
  * dès le premier écran. Leur promesse : le soir où elle hésite à lui répondre, elle montre son message à BLUSH, qui a
  * lu toute leur conv et s’en souvient. La pub vend le chat ; la page le montrait seulement plus bas (le bloc noir du
  * quotidien). Ici, le geste d’abord (son message, montré avant de répondre), puis BLUSH qui cite un moment daté de leur
- * conv, et la phrase qu’elle écrit, elle. Le haut d’avant (« Tu relis votre conv à 2 h du mat ? », Hero.tsx) reste
- * à /accueil-avant jusqu’à la décision.
+ * conv, et la phrase qu’elle écrit, elle. Le haut d’avant (« Tu relis votre conv à 2 h du mat ? », Hero.tsx) est
+ * dans l’historique.
  *
  * Ce que BLUSH dit tient dans ce que le chat sait vraiment : il ne relit pas la conv (la conv brute est effacée après
  * le rapport), il répond depuis sa mémoire (des moments datés avec leurs messages en preuve, ses habitudes à lui, et
@@ -23,7 +23,7 @@ export type BulleDuHaut = { de: "toi"; texte: string } | { de: "blush"; texte: s
 /** Le haut : ce qu’elle fait (au-dessus du titre), le titre en deux morceaux (« BLUSH » dans sa bulle rose), puis ce qu’il a de plus que les autres. */
 export const HAUT_CHAT = {
   avant: "Avant de lui répondre",
-  /** Le titre : « Montre son message à », puis BLUSH dans sa bulle (Hero.tsx, Said). */
+  /** Le titre : « Montre son message à », puis BLUSH dans sa bulle (HautChat.tsx, Said). */
   titre: "Montre son message à",
   /*
    * Le seul avis qui a tout lu (le titre de la pub « Comme une amie ») : la conv entière est la preuve, le souvenir la

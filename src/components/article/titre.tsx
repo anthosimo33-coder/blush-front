@@ -6,7 +6,7 @@ import { decouper, titreEnDeuxTemps, type Morceau, type Ton } from "./lecture";
 /*
  * Les titres des guides, du lexique et des pages de confiance, rendus sur le serveur : composés comme dans un magazine
  * (un mot court ne reste pas seul en bout de ligne, un mot à trait d’union ne se coupe pas), et leurs mots surlignés
- * dans les bulles inclinées du titre de la landing (src/components/landing/Hero.tsx) : la situation (ou BLUSH) en
+ * dans les bulles inclinées du titre de la landing (src/components/landing/HautChat.tsx) : la situation (ou BLUSH) en
  * rose, l’action (toi) en bleu. Le texte ne change jamais : seuls des groupes insécables et des bulles l’habillent, et
  * les moteurs lisent le titre entier.
  */

@@ -63,10 +63,7 @@ export function pagesPubliques(articles: readonly Article[] = ARTICLES): PagePub
   return [...PAGES_PUBLIQUES, ...rubriques];
 }
 
-/**
- * Les chemins privés que robots.txt écarte : l’API, le parcours, le rapport, le chat, le compte, les outils de l’équipe,
- * et l’accueil d’avant (/accueil-avant, la même page que /, gardée le temps de choisir son haut).
- */
+/** Les chemins privés que robots.txt écarte : l’API, le parcours, le rapport, le chat, le compte, et les outils de l’équipe. */
 export const CHEMINS_PRIVES = [
   "/api/",
   "/app",
@@ -88,7 +85,6 @@ export const CHEMINS_PRIVES = [
   "/apercu",
   "/styleguide",
   "/tournage",
-  "/accueil-avant",
 ] as const;
 
 /** L’image d’aperçu du site (src/app/opengraph-image.tsx). */

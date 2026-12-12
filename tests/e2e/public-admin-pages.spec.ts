@@ -29,9 +29,9 @@ test("la landing : la promesse, les boutons vers le parcours, les faits, sans fa
     expect(reponse?.status()).toBe(200);
     await expect(page).toHaveTitle("BLUSH · Analyse ta conv\u00a0: ce qui se passe vraiment entre vous");
     const main = page.getByRole("main");
-    /* Le haut proposé le 12 décembre 2026 (HautChat.tsx) : le geste des pubs Meta, son message montré à BLUSH avant de répondre */
+    /* Le haut (HautChat.tsx, depuis le 12 décembre 2026) : le geste des pubs Meta, son message montré à BLUSH avant de répondre */
     await expect(main.getByText(HAUT_CHAT.avant, { exact: true })).toBeVisible();
-    /* « BLUSH » dans sa bulle rose (Hero.tsx, Said), entre des guillemets lus par les seuls lecteurs d’écran */
+    /* « BLUSH » dans sa bulle rose (HautChat.tsx, Said), entre des guillemets lus par les seuls lecteurs d’écran */
     const titre = main.getByRole("heading", { level: 1 });
     await expect(titre).toContainText(HAUT_CHAT.titre);
     await expect(titre).toContainText("BLUSH");
@@ -376,10 +376,6 @@ test("les moteurs de recherche : chaque page publique s’indexe (canonique, ape
     }
   /* Le parcours reste hors des moteurs */
   await page.goto("/commencer");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  /* Le haut d’avant, gardé à côté jusqu’à la décision (src/app/accueil-avant) : la même landing, son ancien titre, hors des moteurs */
-  await page.goto("/accueil-avant");
-  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toContainText("à 2 h du mat");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   /* L’image d’aperçu se dessine, robots.txt répond (hors de Vercel, il n’ouvre rien) */
   const og = await request.get("/opengraph-image");

@@ -1,22 +1,40 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { NBSP } from "@/lib/format";
 import { delai } from "@/lib/motion";
 import { CONV_DU_HAUT, HAUT_CHAT, type BulleDuHaut } from "@/contenu/landing-chat";
 import { BULLE_DE_BLUSH, Bubble, coinsDeBulle, placeDansLeGroupe } from "@/components/ui/messages";
 import type { Retour } from "./cta";
-import { GLOW, Said } from "./Hero";
 import { LogoBulle } from "./ilots";
 import { Container, CtaButton, SousLeBouton } from "./parts";
 
 /*
- * Le haut de la landing proposé le 12 décembre 2026 (textes et règles : src/contenu/landing-chat.ts), à la place du
- * héros (Hero.tsx, gardé à /accueil-avant) : ce qu’elle fait (« Avant de lui répondre »), le titre (« Montre son
- * message à BLUSH »), ce qu’il a de plus que les autres, le bouton, puis une soirée avec BLUSH, dans les bulles du vrai
- * chat. Le bouton passe avant la conv, comme le bouton d’achat sous le nom d’un produit : à 390 × 844, le titre, le
- * bouton, son message à elle et le moment daté que BLUSH lui cite tiennent dans le premier écran. Sur ordinateur, la
- * conv passe à droite. Puis (children) les convs qui défilent, comme avant. Rendu sur le serveur : seul le logo part en
- * îlot.
+ * Le haut de la landing (proposé et retenu le 12 décembre 2026, textes et règles : src/contenu/landing-chat.ts), à la
+ * place du héros « Tu relis votre conv à 2 h du mat ? » (Hero.tsx, retiré, dans l’historique) : ce qu’elle fait
+ * (« Avant de lui répondre »), le titre (« Montre son message à BLUSH »), ce qu’il a de plus que les autres, le bouton,
+ * puis une soirée avec BLUSH, dans les bulles du vrai chat. Le bouton passe avant la conv, comme le bouton d’achat
+ * sous le nom d’un produit : à 390 × 844, le titre, le bouton, son message à elle et le moment daté que BLUSH lui cite
+ * tiennent dans le premier écran. Sur ordinateur, la conv passe à droite. Puis (children) les convs qui défilent, comme
+ * avant. Rendu sur le serveur : seul le logo part en îlot.
  */
+
+/** La lueur blanche derrière le haut de la page. */
+const GLOW = "pointer-events-none absolute left-1/2 top-0 -z-10 h-[640px] w-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,white,rgba(255,255,255,0))]";
+
+/** « BLUSH » dans le titre, dans une bulle rose reçue, inclinée, qui arrive après le reste (les guillemets ne sont lus que par les lecteurs d’écran). */
+function Said({ children }: { children: string }) {
+  return (
+    <span
+      data-pop=""
+      className="mx-[0.04em] inline-block whitespace-nowrap rounded-[0.5em_0.5em_0.5em_0.16em] px-[0.34em] pb-[0.12em] pt-[0.04em] align-[0.06em] text-[0.86em] leading-[1.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_18px_34px_-18px_rgba(232,53,138,0.75)] [background:var(--rose-blush)]"
+      style={{ transform: "rotate(-2deg)", "--r": "-2deg", ...delai(0.45) }}
+    >
+      <span className="sr-only">«{NBSP}</span>
+      {children}
+      <span className="sr-only">{NBSP}»</span>
+    </span>
+  );
+}
 
 /** `children` : ce qui suit dans le haut (les convs qui défilent). `retour` : qui revient (cta.ts). */
 export function HautChat({ retour, children }: { retour: Retour; children?: ReactNode }) {
