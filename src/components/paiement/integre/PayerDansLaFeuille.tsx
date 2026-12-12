@@ -83,6 +83,8 @@ type Proprietes = {
   jalons?: boolean;
   /** La carte du chat d’où ce paiement part (src/server/vente.ts), notée avec l’achat pour /admin. */
   vente?: GenreVendu;
+  /** Une ligne sous le bouton, avant la renonciation : ce que l’offre donne (le paywall, une proposition du 12 décembre 2026). */
+  sousLeBouton?: ReactNode;
   className?: string;
 };
 
@@ -350,6 +352,7 @@ function Boutons({
           {p.libelle}
         </Button>
       )}
+      {p.sousLeBouton}
       {p.quoi && <MentionRenonciation quoi={p.quoi} etat={parcours.renonciation} />}
     </div>
   );
@@ -606,7 +609,7 @@ function AvecLeFauxWhop(p: Proprietes) {
 /* ———— Sans paiement dans la feuille : la page de Whop ———— */
 
 /** Le bouton d’avant : il part payer sur la page de Whop (ou dit « bientôt » sans paiement branché). */
-function SurLaPageDeWhop({ offre, libelle, quoi, suite, quand, fleche, jalons, vente, surOuvert, className }: Proprietes) {
+function SurLaPageDeWhop({ offre, libelle, quoi, suite, quand, fleche, jalons, vente, surOuvert, sousLeBouton, className }: Proprietes) {
   const paiement = usePaiement({ suite, quand, ...(vente ? { vente } : {}) });
   useOuvert(paiement.occupe, surOuvert);
   const payer = () => {
@@ -619,6 +622,7 @@ function SurLaPageDeWhop({ offre, libelle, quoi, suite, quand, fleche, jalons, v
       <Button arrow={fleche} loading={paiement.occupe} loadingLabel="Paiement en cours" onClick={payer}>
         {libelle}
       </Button>
+      {sousLeBouton}
       {quoi && <MentionRenonciation quoi={quoi} etat={paiement.renonciation} />}
     </div>
   );

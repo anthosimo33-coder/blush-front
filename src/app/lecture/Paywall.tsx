@@ -239,7 +239,20 @@ type Choix = Formule | "avance";
 type EnUnGeste = { carte: { marque: string; fin: string }; payer: (offre: OffreId) => Promise<"paye" | "carte" | "souci"> };
 
 /** Le bouton qui paie en un geste, la carte gardée dessous, puis « C’est payé » (une proposition du 22 octobre 2026). */
-function PayerEnUnGeste({ geste, offre, libelle, surPaye }: { geste: EnUnGeste; offre: OffreId; libelle: string; surPaye: (paye: boolean) => void }) {
+function PayerEnUnGeste({
+  geste,
+  offre,
+  libelle,
+  surPaye,
+  sous,
+}: {
+  geste: EnUnGeste;
+  offre: OffreId;
+  libelle: string;
+  surPaye: (paye: boolean) => void;
+  /** La ligne sous le bouton (ce que la formule donne), avant la renonciation. */
+  sous?: ReactNode;
+}) {
   const accord = useAccord();
   const [etat, setEtat] = useState<"pret" | "occupe" | "paye" | "carte" | "souci">("pret");
   if (etat === "paye")
@@ -273,6 +286,7 @@ function PayerEnUnGeste({ geste, offre, libelle, surPaye }: { geste: EnUnGeste; 
         <Icon name="lock" size={14} stroke={2.6} className="shrink-0" />
         {geste.carte.marque} •••• {geste.carte.fin} · un geste, c’est payé
       </span>
+      {sous}
       <MentionRenonciation quoi="rapport" etat={accord} />
     </span>
   );
@@ -405,6 +419,17 @@ function Paiement({
   const lotSurPremium = lot && lotSAppliqueA(lot, "premium") ? lot : null;
   /* Premium : barrée seulement par un vrai ancien prix (celui d’avant le lot de la roue) */
   const barrePremium = lotSurPremium && premium.centimes < CATALOGUE.premium.centimes ? CATALOGUE.premium.centimes : null;
+  /*
+   * Sous le bouton (une proposition du 12 décembre 2026, PAYWALL.sousLeBouton) : « Sans abonnement », et les réponses du
+   * chat que donne la formule choisie, lot de la roue compris ; rien avec le rapport d’avance (rien ne se paie)
+   */
+  const reponses = CATALOGUE[offre].bulles + bullesDuLot(offre === "premium" ? lotSurPremium : lotSurRapport);
+  const sousLeBouton = (
+    <span className="text-center text-legende font-extrabold leading-[1.45] text-soft [text-wrap:balance]">
+      <b className="font-black text-ink">{PAYWALL.sousLeBouton.gras}</b>
+      {PAYWALL.sousLeBouton.reste(offre === "premium", reponses)}
+    </span>
+  );
 
   return (
     <section ref={ref} className="flex scroll-mt-4 flex-col gap-3 lg:sticky lg:top-6 lg:rounded-[28px] lg:bg-white lg:p-6 lg:shadow-card">
@@ -476,7 +501,7 @@ function Paiement({
         {choisie === "avance" ? (
           <DebloquerAvecLAvance suite="/lecture" deja={relire} />
         ) : enUnGeste ? (
-          <PayerEnUnGeste geste={enUnGeste} offre={offre} libelle={FEUILLE_FORMULE.payer(enEuros(prix.centimes))} surPaye={setPaye} />
+          <PayerEnUnGeste geste={enUnGeste} offre={offre} libelle={FEUILLE_FORMULE.payer(enEuros(prix.centimes))} surPaye={setPaye} sous={sousLeBouton} />
         ) : (
           <PayerDansLaFeuille
             offre={offre}
@@ -491,6 +516,7 @@ function Paiement({
             surRefermee={refermee}
             fleche
             jalons
+            sousLeBouton={sousLeBouton}
           />
         )}
       </div>
