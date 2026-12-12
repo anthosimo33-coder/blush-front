@@ -26,7 +26,14 @@ export function ctaDe(retour: Retour) {
     return {
       href: CTA,
       label: "Analyser ma conv",
-      note: "Paiement unique · Ta\u00a0conv\u00a0reste\u00a0confidentielle",
+      /*
+       * Les mots des pubs Meta (une proposition du 12 décembre 2026) : « Sans abonnement » plutôt que « Paiement unique »,
+       * qui laissait croire le chat compris sans limite (le paywall dit ce que couvrent ses réponses), et ce qu’on peut
+       * faire de sa conv plutôt qu’une promesse. Vrai : la page Confidentialité (« tout part, vraiment »).
+       * TODO(produit): « tu effaces tout quand tu veux », à faire relire par l’avocat, comme dans les pubs.
+       * Avant : « Paiement unique · Ta conv reste confidentielle » (#119). La fin reste d’un bloc : la ligne se coupe à la virgule
+       */
+      note: "Sans abonnement · Ta conv est chiffrée, et\u00a0tu\u00a0effaces\u00a0tout\u00a0quand\u00a0tu\u00a0veux",
       autre: null,
       header: "Commencer",
       prefetch: undefined,

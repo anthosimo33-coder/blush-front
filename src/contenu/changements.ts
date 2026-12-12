@@ -24,4 +24,8 @@ export const CHANGEMENTS: readonly Changement[] = [
     quoi: "Landing et paywall\u00a0: les textes de l’avatar client (titre «\u00a0à 2\u00a0h du mat\u00a0», «\u00a0paiement unique\u00a0», les avis remis dans l’ordre)",
   },
   { le: "2026-11-18", quoi: "Landing\u00a0: «\u00a0Ça te parle\u00a0?\u00a0», «\u00a0Tu as déjà tout essayé\u00a0» et une nuit avec BLUSH, sous les exemples" },
+  {
+    le: "2026-12-12",
+    quoi: "Landing et paywall\u00a0: le haut «\u00a0Montre son message à BLUSH\u00a0» (le geste des pubs), «\u00a0sans abonnement\u00a0», et les réponses du chat sous le bouton du paywall",
+  },
 ];

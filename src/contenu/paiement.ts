@@ -80,11 +80,25 @@ export const PAYWALL = {
     return CHAPITRES_EN_QUESTIONS[n] ?? "";
   },
   /**
-   * Sur téléphone, au-dessus des formules, quand les aperçus du rapport portent déjà son nom. « paiement unique » (une
-   * proposition du 18 novembre 2026, d’après l’avatar client : « trop cher » fait 82 % des réponses à « Qu’est-ce qui
-   * coince ? ») : dit au moment où elle choisit, sans nommer l’abonnement (une peur qu’elle n’a pas encore).
+   * Sur téléphone, au-dessus des formules, quand les aperçus du rapport portent déjà son nom. « sans abonnement » (une
+   * proposition du 12 décembre 2026, les mots des pubs Meta réalignées sur le chat) : « paiement unique » (le 18
+   * novembre, d’après l’avatar client : « trop cher » fait 82 % des réponses à « Qu’est-ce qui coince ? ») laissait
+   * croire, à qui arrive d’une pub sur le chat, que le chat était compris sans limite. Ce qu’il comprend : sousLeBouton.
    */
-  choisis: "Choisis ta formule · paiement unique",
+  choisis: "Choisis ta formule · sans abonnement",
+  /**
+   * Sous le bouton qui paie (une proposition du 12 décembre 2026) : ce que couvrent les réponses données avec la formule
+   * choisie, en clair, puis la suite (des recharges, jamais d’abonnement). Les pubs vendent le chat (« montre son message
+   * à BLUSH ») : sans cette ligne, on pouvait croire le chat compris sans limite. Une réponse écrite de BLUSH coûte une
+   * bulle (en vocal, deux ; un message avec des captures ou un export, trois : COUT_EN_BULLES), d’où « réponses » ; le
+   * mot « bulle » n’arrive qu’après l’achat, avec le compteur du chat. `reponses` : celles de la formule, lot de la roue
+   * compris.
+   */
+  sousLeBouton: {
+    gras: "Sans abonnement",
+    reste: (premium: boolean, reponses: number) =>
+      ` · Avec ${premium ? "Premium" : "le rapport"}, ${reponses}\u00a0réponses de BLUSH dans le chat. Ensuite, tu recharges si tu veux.`,
+  },
   /**
    * Les deux formules, dites par ce qu’elles changent pour elle (la même proposition) : savoir où vous en êtes, puis ne
    * plus être seule pour lui répondre, même la nuit. Avant : « 8 chapitres sur vous deux, ton vocal, 3 réponses de
@@ -168,7 +182,11 @@ export const PAYWALL = {
   questions: (autre: string) => [
     {
       q: "Je reçois quoi\u00a0?",
-      r: `Ton rapport sur toi et ${autre}, tout de suite\u00a0: ${NB_CHAPITRES} chapitres sur vous deux, ton vocal de 30 secondes, et BLUSH pour t’aider à lui répondre.`,
+      /*
+       * Les réponses du chat dites en nombre (une proposition du 12 décembre 2026, avec PAYWALL.sousLeBouton). Avant :
+       * « …, ton vocal de 30 secondes, et BLUSH pour t’aider à lui répondre. », qui laissait croire le chat sans limite
+       */
+      r: `Ton rapport sur toi et ${autre}, tout de suite\u00a0: ${NB_CHAPITRES} chapitres sur vous deux, ton vocal de 30 secondes, et ${CATALOGUE.rapport.bulles}\u00a0réponses de BLUSH dans le chat pour t’aider à lui répondre (${CATALOGUE.premium.bulles} avec Premium). Ensuite, tu recharges si tu veux, sans abonnement.`,
     },
     {
       q: "C’est fiable\u00a0?",

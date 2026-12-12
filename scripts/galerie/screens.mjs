@@ -292,7 +292,18 @@ export const STATES = [
     state: "Page entière",
     route: "/",
     full: true,
-    note: "Le titre en bulles, les convs qui défilent (figées ici\u00a0; on en touche une, BLUSH montre son verdict), le quotidien en bloc noir, les avis s’il y en a de vrais, les faits. Textes à valider.",
+    note: "Le haut (geste des pubs, soirée avec BLUSH), les convs qui défilent (figées ici\u00a0; on en touche une, BLUSH montre son verdict), le quotidien en bloc noir, les avis s’il y en a de vrais, les faits. Textes à valider.",
+    changement:
+      "Le haut retenu le 12 décembre 2026 (HautChat.tsx)\u00a0: «\u00a0Avant de lui répondre · Montre son message à BLUSH\u00a0», puis une soirée dans les bulles du chat, où BLUSH cite un moment daté.",
+  },
+  {
+    id: "LCh",
+    section: "landing",
+    title: "Landing",
+    state: "Le premier écran",
+    route: "/",
+    sheet: true,
+    note: "Ce que voit qui arrive d’une pub\u00a0: le geste (son message montré à BLUSH avant de répondre), le bouton et sa ligne («\u00a0Sans abonnement · Ta conv est chiffrée…\u00a0», à faire relire par l’avocat), puis la soirée avec BLUSH et son moment daté (exemple inventé). Textes à valider.",
   },
   {
     id: "LCc",

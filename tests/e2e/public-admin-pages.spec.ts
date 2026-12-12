@@ -3,9 +3,11 @@ import { ARTICLES, articlesDu, cheminDe } from "../../src/contenu/articles";
 import { NB_CHAPITRES } from "../../src/contenu/chapitres";
 import { PHRASE_D_IDENTITE } from "../../src/contenu/identite";
 import { TEMOIGNAGES } from "../../src/contenu/landing";
+import { CONV_DU_HAUT, HAUT_CHAT } from "../../src/contenu/landing-chat";
 import { CA_TE_PARLE, DEJA_ESSAYE, NUIT } from "../../src/contenu/landing-nuit";
 import { EDITEUR } from "../../src/contenu/mentions-legales";
 import { pagesPubliques } from "../../src/lib/referencement";
+import { ctaDe } from "../../src/components/landing/cta";
 import { NUMEROS_D_URGENCE } from "../../src/contenu/aide";
 import { bullesSurPlusieursLignes, debordements, desactiverPartage, expect, partageIllisible, test } from "./aide";
 
@@ -18,6 +20,8 @@ import { bullesSurPlusieursLignes, debordements, desactiverPartage, expect, part
  */
 
 const NB = "\u00a0";
+/** La ligne sous le bouton de qui découvre (cta.ts), en haut et dans le pied de page. */
+const NOTE_DU_BOUTON = ctaDe(null).note!;
 
 test("la landing : la promesse, les boutons vers le parcours, les faits, sans faux avis", async ({ page }) => {
   await test.step("la promesse, et le bouton principal deux fois (en haut, puis dans le pied de page)", async () => {
@@ -25,22 +29,32 @@ test("la landing : la promesse, les boutons vers le parcours, les faits, sans fa
     expect(reponse?.status()).toBe(200);
     await expect(page).toHaveTitle("BLUSH · Analyse ta conv\u00a0: ce qui se passe vraiment entre vous");
     const main = page.getByRole("main");
+    /* Le haut (HautChat.tsx, depuis le 12 décembre 2026) : le geste des pubs Meta, son message montré à BLUSH avant de répondre */
+    await expect(main.getByText(HAUT_CHAT.avant, { exact: true })).toBeVisible();
+    /* « BLUSH » dans sa bulle rose (HautChat.tsx, Said), entre des guillemets lus par les seuls lecteurs d’écran */
     const titre = main.getByRole("heading", { level: 1 });
-    await expect(titre).toContainText("votre conv");
-    await expect(titre).toContainText("à 2 h du mat");
-    /* Sous le titre, ce que BLUSH lit, en toutes lettres (la seule phrase visible qui le dit en entier), et les mots du titre de la page */
-    await expect(
-      main.getByText("La réponse est déjà écrite dedans. BLUSH lit tout, captures ou export Instagram et WhatsApp, et te dit où vous en êtes, et quoi répondre."),
-    ).toBeVisible();
+    await expect(titre).toContainText(HAUT_CHAT.titre);
+    await expect(titre).toContainText("BLUSH");
+    /* Sous le titre, ce que BLUSH lit (l’export d’abord, comme les pubs), puis la soirée d’exemple dans les bulles du chat */
+    await expect(main.getByText(HAUT_CHAT.sous)).toBeVisible();
+    const soiree = main.getByRole("figure").filter({ hasText: CONV_DU_HAUT.legende });
+    for (const bulle of CONV_DU_HAUT.bulles) {
+      await expect(soiree.getByText(bulle.texte, { exact: true })).toBeVisible();
+      /* Le moment daté que BLUSH cite : le message de lui, et sa date, comme dans le chat */
+      if (bulle.de === "blush" && bulle.cite) {
+        await expect(soiree.getByText(bulle.cite.texte, { exact: true })).toBeVisible();
+        await expect(soiree.getByText(bulle.cite.legende, { exact: true })).toBeVisible();
+      }
+    }
     await expect(main.getByRole("link", { name: "Analyser ma conv" })).toHaveAttribute("href", "/commencer");
-    await expect(main.getByText("Paiement unique · Ta conv reste confidentielle")).toBeVisible();
+    await expect(main.getByText(NOTE_DU_BOUTON)).toBeVisible();
     /* Le pied de page fait le dernier appel : son titre géant, le bouton blanc et la même ligne, puis ses liens */
     const pied = page.getByRole("contentinfo");
     await expect(pied.getByRole("heading", { level: 2, name: "ta conv sait tout." })).toBeAttached();
     const boutons = pied.getByRole("link", { name: "Analyser ma conv" });
     await expect(boutons).toHaveCount(2);
     for (const bouton of await boutons.all()) await expect(bouton).toHaveAttribute("href", "/commencer");
-    await expect(pied.getByText("Paiement unique · Ta conv reste confidentielle")).toBeAttached();
+    await expect(pied.getByText(NOTE_DU_BOUTON)).toBeAttached();
   });
 
   await test.step("sous les exemples : ce qu’elle vit, ce qu’elle a déjà essayé, une nuit avec BLUSH (l’avatar client)", async () => {
@@ -121,6 +135,11 @@ test("une conv de la copie qui boucle s’ouvre aussi au toucher (elle est à l�
    * qu’il y a dessous (une liste `inert` laissait passer le toucher, et rien ne s’ouvrait).
    */
   await page.addStyleTag({ content: "[data-marquee] { animation: none !important; transform: translateX(-45%) !important; }" });
+  /* Sur ordinateur, le haut (HautChat.tsx) pousse les convs sous le premier écran : la rangée remonte à l’écran avant le toucher */
+  await page
+    .locator("[data-marquee]")
+    .first()
+    .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200));
   const copie = page.locator("[data-marquee]").first().locator("ul").nth(1);
   await expect(copie).toHaveAttribute("aria-hidden", "true");
   const conv = copie.getByRole("button", { includeHidden: true }).first();
@@ -255,7 +274,7 @@ test("une adresse inconnue : la page introuvable (404), qui ramène à l’accue
   await expect(page.getByText("Le lien est peut-être incomplet. Ta conv, elle, t’attend sur l’accueil.")).toBeVisible();
   await page.getByRole("link", { name: "Revenir à l’accueil" }).click();
   await expect(page).toHaveURL(/:\d+\/$/);
-  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toContainText("votre conv");
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toContainText(HAUT_CHAT.titre);
 });
 
 test("une page qui plante : « Ça a coincé de notre côté. », puis « Réessayer » la recharge une fois le souci passé", async ({ page }) => {

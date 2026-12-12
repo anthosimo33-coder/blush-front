@@ -96,6 +96,8 @@ test("un nouveau venu : la lecture du code, le paywall, payé, puis la vraie lec
     await expect(ecran.getByText("Ton rapport sur Maëlys", { exact: true }).filter({ visible: true })).toHaveCount(1);
     /* Retirée le 22 octobre : la ligne « Paiement unique · … jamais prévenue » sous le bouton */
     await expect(ecran.getByText(/^Paiement unique · /)).toHaveCount(0);
+    /* À sa place (une proposition du 12 décembre 2026) : sans abonnement, et ce que couvrent les réponses de la formule choisie */
+    await expect(ecran.getByText("Sans abonnement · Avec Premium, 25\u00a0réponses de BLUSH dans le chat. Ensuite, tu recharges si tu veux.")).toBeVisible();
     await expect(premium).toHaveAttribute("aria-checked", "true");
     await expect(ecran.getByRole("button", { name: "Débloquer · 19,90\u00a0€" })).toBeVisible();
     await expect(ecran.getByText(/Tu économises|Ton verdict arrive/)).toHaveCount(0);
@@ -146,6 +148,7 @@ test("un nouveau venu : la lecture du code, le paywall, payé, puis la vraie lec
   await test.step("le rapport seul, payé sur l’écran : « C’est débloqué », les huit chapitres", async () => {
     const ecran = page.getByRole("main");
     await ecran.getByRole("radio", { name: /^Le rapport/ }).click();
+    await expect(ecran.getByText(/^Sans abonnement · Avec le rapport, \d+\u00a0réponses de BLUSH dans le chat\./)).toBeVisible();
     await ecran.getByRole("button", { name: "Débloquer · 11,90\u00a0€" }).click();
     await payerParCarte(page);
     await expect(page).toHaveURL(/\/rapport\/debloque\?achat=/, { timeout: RESEAU });
