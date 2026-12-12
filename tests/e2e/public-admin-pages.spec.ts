@@ -31,7 +31,10 @@ test("la landing : la promesse, les boutons vers le parcours, les faits, sans fa
     const main = page.getByRole("main");
     /* Le haut proposé le 12 décembre 2026 (HautChat.tsx) : le geste des pubs Meta, son message montré à BLUSH avant de répondre */
     await expect(main.getByText(HAUT_CHAT.avant, { exact: true })).toBeVisible();
-    await expect(main.getByRole("heading", { level: 1 })).toHaveText(`${HAUT_CHAT.titre} BLUSH`);
+    /* « BLUSH » dans sa bulle rose (Hero.tsx, Said), entre des guillemets lus par les seuls lecteurs d’écran */
+    const titre = main.getByRole("heading", { level: 1 });
+    await expect(titre).toContainText(HAUT_CHAT.titre);
+    await expect(titre).toContainText("BLUSH");
     /* Sous le titre, ce que BLUSH lit (l’export d’abord, comme les pubs), puis la soirée d’exemple dans les bulles du chat */
     await expect(main.getByText(HAUT_CHAT.sous)).toBeVisible();
     const soiree = main.getByRole("figure").filter({ hasText: CONV_DU_HAUT.legende });
@@ -132,6 +135,11 @@ test("une conv de la copie qui boucle s’ouvre aussi au toucher (elle est à l�
    * qu’il y a dessous (une liste `inert` laissait passer le toucher, et rien ne s’ouvrait).
    */
   await page.addStyleTag({ content: "[data-marquee] { animation: none !important; transform: translateX(-45%) !important; }" });
+  /* Sur ordinateur, le haut (HautChat.tsx) pousse les convs sous le premier écran : la rangée remonte à l’écran avant le toucher */
+  await page
+    .locator("[data-marquee]")
+    .first()
+    .evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200));
   const copie = page.locator("[data-marquee]").first().locator("ul").nth(1);
   await expect(copie).toHaveAttribute("aria-hidden", "true");
   const conv = copie.getByRole("button", { includeHidden: true }).first();
