@@ -58,6 +58,13 @@ export const NOM_TOURNAGE_MAX = 80;
  */
 export const ARRIVEE_MAX = 200;
 
+/**
+ * Le nom d’une campagne ou d’une pub (utm_campaign, utm_content), en caractères : le navigateur coupe au-delà
+ * (src/lib/presence.ts), et POST /api/presence refuse plus long (un corps forgé). Les noms de Meta ({{campaign.name}},
+ * {{ad.name}}) tiennent largement.
+ */
+export const NOM_UTM_MAX = 150;
+
 /** Ce que propose le sélecteur de captures (l’import, le chat, la fiche) : des images, que le navigateur réduit avant l’envoi. */
 export const ACCEPT_IMAGES = "image/*";
 /** Une image choisie ou déposée : une capture. */

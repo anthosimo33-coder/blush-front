@@ -176,6 +176,17 @@ export const AIDES_DU_PILOTAGE = {
       "Juge un canal sur son taux d’achat et ce qu’il rapporte, jamais sur ses visiteurs seuls. Le «\u00a0meilleur taux\u00a0» ne se donne qu’à partir de 30\u00a0visiteurs. «\u00a0Importent\u00a0» et «\u00a0Comptes\u00a0»\u00a0: ceux dont l’import et le code validé suivent une visite de ce canal le même jour, sur la même connexion (un téléphone qui change de réseau en route se perd)\u00a0: un minimum. Pour une pub, la dépense divisée par «\u00a0Comptes\u00a0» donne le vrai coût d’un compte créé.",
     siCaBouge: "Mets plus de vidéos sur le canal qui achète le mieux, et retravaille l’accroche de celui qui achète le moins.",
   },
+  pubs: {
+    titre: "Pubs Meta",
+    de: "les pubs Meta",
+    quoi: "Ce que chaque pub Meta a vraiment vendu\u00a0: ses visiteurs, ceux qui importent une conv et voient le paywall, et les vrais clients qu’elle a amenés, avec leur payé. Même les ventes que Meta ne voit pas (sans l’accord du bandeau des pubs, il ne reçoit rien) et celles que «\u00a0D’où ils viennent\u00a0» range ailleurs.",
+    calcul:
+      "Les visites venues de Facebook (les pubs portent utm_source=facebook, même montrées dans Instagram), rangées par le nom de campagne et de pub de leur lien (utm_campaign et utm_content, que les pubs remplissent avec {{campaign.name}} et {{ad.name}}), notés à la première page de la visite depuis le 13\u00a0décembre 2026. «\u00a0Importent\u00a0» et «\u00a0Paywall\u00a0»\u00a0: ceux dont l’import et le paywall vu suivent cette visite le même jour, sur la même connexion, comme pour les sources. «\u00a0Achètent\u00a0» et le CA\u00a0: chaque achat va à la visite qui l’a amené, figée à sa commande\u00a0: la dernière avec une source (jamais une visite directe) arrivée dans les 7\u00a0jours d’avant, retrouvée sur la connexion qui paie (aujourd’hui ou hier) ou retenue par le compte à une connexion par code ou à un paiement ouvert, quel que soit le canal du compte (un compte d’avant le suivi revenu par une pub compte ici). Les vrais clients seulement, comme partout. «\u00a0Sans nom de pub\u00a0»\u00a0: une visite venue de Facebook sans ces noms (une pub d’avant leurs paramètres, un lien de Facebook qui n’est pas une pub).",
+    repere:
+      "Juge une pub sur ses acheteurs et son CA face à sa dépense dans le Gestionnaire de publicités, jamais sur ses visiteurs seuls\u00a0: dépense ÷ acheteurs donne son vrai coût par achat. Les parts ne s’affichent qu’à partir de 30\u00a0visiteurs. Une connexion qui change de réseau entre la pub et le paiement, ou un paiement sur un autre appareil sans connexion par code, se perd\u00a0: un minimum. Un achat relancé par un de nos mails (utm_source=email) va au mail, sa dernière visite avec une source.",
+    siCaBouge:
+      "Une pub qui amène des visiteurs mais aucun import\u00a0: son accroche promet autre chose que la page. Des imports sans achat\u00a0: le paywall ne tient pas la promesse de la pub. À petit volume, lis une pub sur 7 ou 30\u00a0jours plutôt qu’un seul jour, et compare avec ce que Meta s’attribue.",
+  },
   arrivees: {
     titre: "Pages d’arrivée",
     de: "les pages d’arrivée",

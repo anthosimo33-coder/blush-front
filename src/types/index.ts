@@ -233,6 +233,11 @@ export type FamilleNavigateur = (typeof FAMILLES_NAVIGATEUR)[number];
 export const SOURCES_VISITE = ["tiktok", "instagram", "facebook", "snapchat", "partage", "google", "moteurs", "assistants", "mail", "autre", "direct"] as const;
 export type SourceVisite = (typeof SOURCES_VISITE)[number];
 /**
+ * Une visite retenue pour un compte (users.derniere_visite, src/server/visites.ts) : d’où elle vient, le nom de sa
+ * campagne et de sa pub (utm_campaign, utm_content : null sans eux), et l’heure de son arrivée (ISO).
+ */
+export type VisiteRetenue = { source: SourceVisite; campagne: string | null; contenu: string | null; le: string };
+/**
  * Les gestes du fil d’/admin en direct (fil_direct.genre) : une première visite du jour, une conv importée, la page du
  * paiement ouverte, un achat payé, un verdict partagé. Une ville et un geste, jamais un compte ni une conv.
  */

@@ -6,7 +6,7 @@
  * ici : tests/unit/contrat.test.ts compare la table aux routes de src/app/api, et vérifie ces imports.
  */
 import { z } from "zod";
-import { ARRIVEE_MAX, ENVOIS_REPRIS_MAX, INVITATIONS_PAR_LOT, LOTS_MAX, NOM_TOURNAGE_MAX, PRENOM_MAX } from "@/lib/limites";
+import { ARRIVEE_MAX, ENVOIS_REPRIS_MAX, INVITATIONS_PAR_LOT, LOTS_MAX, NOM_TOURNAGE_MAX, NOM_UTM_MAX, PRENOM_MAX } from "@/lib/limites";
 import {
   CLES_DES_APPLIS,
   DESINSCRIPTIONS,
@@ -679,8 +679,9 @@ export const ROUTES = {
   "POST /api/rapport": {},
   /*
    * Le signe d’un onglet ouvert (src/lib/presence.ts) : son identifiant (tiré au hasard à l’ouverture de la page, jamais
-   * gardé), l’écran, d’où il vient (utm_source, le site d’avant ou le paquet d’une appli Android), et à son premier signe
-   * la page d’arrivée (son chemin nettoyé, que le serveur renettoie : src/lib/chemins.ts)
+   * gardé), l’écran, d’où il vient (utm_source, le nom de la campagne et de la pub : utm_campaign et utm_content ; le site
+   * d’avant ou le paquet d’une appli Android), et à son premier signe la page d’arrivée (son chemin nettoyé, que le
+   * serveur renettoie : src/lib/chemins.ts)
    */
   "POST /api/pubs/vue": { corps: z.strictObject({}) },
   "POST /api/presence": {
@@ -689,6 +690,8 @@ export const ROUTES = {
       etape: z.enum(ETAPES_VISITE),
       premier: z.boolean(),
       utm: z.string().max(80).optional(),
+      campagne: z.string().max(NOM_UTM_MAX).optional(),
+      contenu: z.string().max(NOM_UTM_MAX).optional(),
       referent: z.string().max(200).optional(),
       arrivee: z.string().max(ARRIVEE_MAX).optional(),
     }),

@@ -26,7 +26,7 @@ import { delivrabilite } from "../delivrabilite";
 import { direct } from "../direct";
 import { actionsRecentes } from "../equipe";
 import { santeDesNavigateurs } from "../navigateur";
-import { statsAdmin, type Chiffre, type Montant, type Periode, type Pilotage, type StatsAdmin, type Ventes } from "../stats";
+import { statsAdmin, type Chiffre, type ChiffresDePub, type Montant, type Periode, type Pilotage, type StatsAdmin, type Ventes } from "../stats";
 import { ErreurDOutil, resultatTexte, type OutilMcp, type ResultatDOutil, type SchemaDArgument, type ServeurMcp } from "./protocole";
 
 /*
@@ -68,6 +68,13 @@ export const OUTILS: readonly OutilMcp[] = [
     title: "Tunnel détaillé",
     description:
       "Le tunnel écran par écran sur la période : les jalons de l’import (du choix de l’appli au lancement de la lecture), l’import appli par appli (WhatsApp, Instagram, iMessage, Captures d’écran : ceux qui ouvrent son écran, qui y choisissent un fichier, et le taux de passage à partir de 30 personnes, puis les convs bien reçues et les envois ratés ; iMessage et Captures d’écran disent depuis quel jour ils ne prennent plus que des captures, la vidéo de l’écran retirée de l’import), les jalons du paywall (de l’arrivée au paiement), « Qu’est-ce qui coince ? » (la question posée, et chaque réponse : trop cher, pas confiance, pas maintenant, ça a bugué), les titres du haut du paywall (vus, payés, et le jour où il a été compté la première fois, pour un titre arrivé en cours de période), les offres uniques (montrées, prises), les commandes des vrais clients (payées, échouées, en attente) et jusqu’où vont les convs importées.",
+    inputSchema: AVEC_JOURS,
+  },
+  {
+    name: "pubs",
+    title: "Pubs Meta",
+    description:
+      "Les ventes réelles par pub et par campagne Meta sur la période (1, 7 ou 30 jours), sans dépendre de ce que Meta voit : les visites venues de Facebook rangées par le nom de campagne et de pub de leur lien (utm_campaign, utm_content), leurs visiteurs, ceux qui importent une conv et voient le paywall le jour de leur visite, et les vrais clients qu’elles ont amenés et leur payé en euros (chaque achat va à la dernière visite avec une source dans les 7 jours avant sa commande, quel que soit le canal du compte : un compte d’avant le suivi revenu par une pub compte ici), avec le taux d’achat à partir de 30 visiteurs. `campagne` ou `pub` « Sans nom de pub » : une visite venue de Facebook sans ces noms. `total` : toutes les visites venues de Facebook, et `acheteursRangesAilleurs`, ceux que le canal de leur compte (les sources du pilotage) ne range pas sous Facebook.",
     inputSchema: AVEC_JOURS,
   },
   {
@@ -233,6 +240,38 @@ function pilotage(s: StatsAdmin) {
       raisonsDuBof: p.note.raisons.map((r) => ({ raison: NOTE_DU_RAPPORT.raisons[r.raison], n: r.n })),
     },
     sante: p.sante,
+  };
+}
+
+/** Le nom d’une campagne ou d’une pub que la visite n’avait pas. */
+const SANS_NOM_DE_PUB = "Sans nom de pub";
+
+/** Les chiffres d’une pub, d’une campagne ou de toutes, lisibles : le payé en euros, le taux d’achat à partir de 30 visiteurs. */
+const chiffresDePub = (c: ChiffresDePub) => {
+  const taux = tauxLisible(c.acheteurs, c.visiteurs);
+  return {
+    visiteurs: c.visiteurs,
+    importent: c.importent,
+    paywall: c.paywall,
+    acheteurs: c.acheteurs,
+    payeEuros: euros(c.centimes),
+    tauxDAchatPct: taux === null ? null : arrondi(taux * 100),
+  };
+};
+
+/** Les pubs Meta de la période : par campagne, puis par pub, et le total des visites venues de Facebook. */
+function pubs(s: StatsAdmin) {
+  const { campagnes, total } = s.pilotage.pubs;
+  return {
+    ...enTete(s),
+    regle:
+      "Une visite venue de Facebook est rangée sous le nom de campagne et de pub de son lien (utm_campaign, utm_content), notés depuis le 13 décembre 2026. Un achat va à la dernière visite avec une source (jamais directe) arrivée dans les 7 jours avant sa commande : celle de la connexion qui paie, ou celle que le compte a retenue à une connexion par code ou à un paiement ouvert. Importent et paywall : le jour de la visite, sur la même connexion.",
+    campagnes: campagnes.map((c) => ({
+      campagne: c.campagne ?? SANS_NOM_DE_PUB,
+      ...chiffresDePub(c),
+      pubs: c.pubs.map((x) => ({ pub: x.pub ?? SANS_NOM_DE_PUB, ...chiffresDePub(x) })),
+    })),
+    total: { ...chiffresDePub(total), acheteursRangesAilleurs: total.ailleurs },
   };
 }
 
@@ -460,6 +499,8 @@ async function appeler(nom: string, args: Record<string, unknown>): Promise<Resu
       return json(evolution(await statsAdmin(periodeDe(args))));
     case "tunnel":
       return json(tunnel(await statsAdmin(periodeDe(args))));
+    case "pubs":
+      return json(pubs(await statsAdmin(periodeDe(args))));
     case "ventes": {
       const s = await statsAdmin(7);
       return json({
@@ -490,7 +531,7 @@ async function appeler(nom: string, args: Record<string, unknown>): Promise<Resu
 const CONSIGNES = [
   "BLUSH (askblush.com) lit une conversation (WhatsApp, Instagram…) importée par la personne, lui donne un verdict, puis vend le rapport complet, des bulles pour le chat et des offres uniques.",
   "Ces outils lisent le tableau de bord de l’équipe (/admin), en lecture seule : aucun ne change quoi que ce soit, et aucun ne montre de conv, de message ni d’email.",
-  "Commence par `pilotage` ; `definitions` explique chaque chiffre. L’argent est TTC, en euros ; l’IA en dollars. Les jours sont ceux de Paris. Un visiteur, c’est une personne par jour (revenue un autre jour, elle compte une fois de plus).",
+  "Commence par `pilotage` ; `pubs` donne les ventes réelles par pub et par campagne Meta ; `definitions` explique chaque chiffre. L’argent est TTC, en euros ; l’IA en dollars. Les jours sont ceux de Paris. Un visiteur, c’est une personne par jour (revenue un autre jour, elle compte une fois de plus).",
   "Chaque chiffre « avant » est celui de la période d’avant, de même durée. La dernière case d’une courbe est en cours.",
 ].join("\n");
 

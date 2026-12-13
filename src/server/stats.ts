@@ -159,6 +159,15 @@ export type CaseDuPilotage = {
   dollarsProduit: number;
 };
 
+/** Les chiffres d’une pub Meta, d’une campagne, ou de toutes (Pilotage["pubs"]). */
+export type ChiffresDePub = { visiteurs: number; importent: number; paywall: number; acheteurs: number; centimes: number };
+
+/** Les pubs Meta du pilotage, par campagne puis par pub (Pilotage["pubs"]). */
+type PubsMeta = {
+  campagnes: (ChiffresDePub & { campagne: string | null; pubs: (ChiffresDePub & { pub: string | null })[] })[];
+  total: ChiffresDePub & { ailleurs: number };
+};
+
 /**
  * Des convs (importées sur la période, ou celles d’entre elles payées), par genre. `moi` : le pronom de celui qui importe
  * (« Qui es-tu ? »), `inconnu` tant qu’il ne l’a pas rempli. `autre` et `paires`, sur les convs où il l’est : le pronom de
@@ -225,6 +234,19 @@ export type Pilotage = {
    * (users.source). `source` null : les acheteurs dont le compte date d’avant le suivi des visites. Classées par payé.
    */
   sources: { source: SourceVisite | null; visiteurs: number; importent: number; comptes: number; paywall: number; acheteurs: number; centimes: number }[];
+  /**
+   * Les pubs Meta : les visites venues de Facebook (les pubs portent utm_source=facebook, même montrées dans Instagram),
+   * par campagne (utm_campaign) et, dans chacune, par pub (utm_content : son nom). Leurs visiteurs ; ceux qui importent
+   * une conv et voient le paywall, d’après la visite du même jour et de la même empreinte que leur jalon (comme les
+   * sources) ; et les vrais clients qui ont acheté (et leur payé) d’après la visite qui a amené chaque achat
+   * (achats.visite_* : la dernière avec une source dans les 7 jours avant sa commande, src/server/visites.ts), quel que
+   * soit le canal de leur compte. `campagne` ou `pub` null : la visite n’avait pas ce nom (une pub sans paramètres, un
+   * lien de Facebook qui n’est pas une pub). Classées par payé, puis par visiteurs, les visites sans nom en dernier.
+   * `total` : toutes les visites venues de Facebook, avec ou sans nom ; `ailleurs`, ceux de ses acheteurs que le canal de
+   * leur compte (users.source) range ailleurs que sous Facebook (un compte d’avant le suivi revenu par une pub, un compte
+   * venu d’un autre canal) : des ventes que « D’où ils viennent » ne donne pas à Facebook.
+   */
+  pubs: PubsMeta;
   /**
    * Les pages d’arrivée, par groupe (GROUPES_D_ARRIVEE, groupeDArrivee) : leurs visiteurs (visites.arrivee), et les vrais
    * clients qui ont acheté (et leur payé) d’après la page d’arrivée de leur compte (users.arrivee), comme les sources.
@@ -761,6 +783,77 @@ function arriveesDe(visiteurs: { arrivee: string | null; n: string }[], acheteur
     }));
 }
 
+/* Des chiffres de pub à zéro */
+const sansChiffres = (): ChiffresDePub => ({ visiteurs: 0, importent: 0, paywall: 0, acheteurs: 0, centimes: 0 });
+
+/* Ce qui n’a pas de nom en dernier (les visites venues de Facebook sans nom de pub), avant lui le payé d’abord, puis les visiteurs */
+const parPaye =
+  <T extends ChiffresDePub>(nom: (x: T) => string | null) =>
+  (a: T, b: T) =>
+    Number(nom(a) === null) - Number(nom(b) === null) || b.centimes - a.centimes || b.visiteurs - a.visiteurs;
+
+/**
+ * Les pubs Meta sur la période (Pilotage["pubs"]) : les visites venues de Facebook et leurs jalons, rangés par le nom de
+ * campagne et de pub de la visite ; les achats, par la visite qui les a amenés (achats.visite_*), comptés à chaque
+ * niveau (la pub, la campagne, le tout) par des grouping sets : un acheteur de deux pubs d’une campagne y compte une fois.
+ */
+async function pubsMetaDe(W: (col: string, k?: number) => SQL): Promise<PubsMeta> {
+  const [visites, jalons, achats] = await Promise.all([
+    lignes<{ campagne: string | null; contenu: string | null; n: string }>(
+      sql`select campagne, contenu, count(*) as n from visites where ${W("arrive_le")} and source = 'facebook' group by campagne, contenu`,
+    ),
+    lignes<{ campagne: string | null; contenu: string | null; jalon: "importee" | "paywall"; n: string }>(
+      sql`select v.campagne, v.contenu, j.jalon, count(*) as n from jalons j join visites v on v.jour = j.jour and v.empreinte = j.empreinte
+          where ${W("j.le")} and v.source = 'facebook' and j.jalon in ('importee', 'paywall') group by v.campagne, v.contenu, j.jalon`,
+    ),
+    lignes<{ campagne: string | null; contenu: string | null; niveau: number; acheteurs: string; centimes: string | null; ailleurs: string }>(
+      sql`select a0.visite_campagne as campagne, a0.visite_contenu as contenu, grouping(a0.visite_campagne, a0.visite_contenu) as niveau,
+            count(distinct a0.user_id) as acheteurs, sum(a0.centimes) as centimes,
+            count(distinct a0.user_id) filter (where u.source is distinct from 'facebook') as ailleurs
+          from achats a0 left join users u on u.id = a0.user_id
+          where ${W("a0.paye_le")} and ${ACHAT_DU_PRODUIT} and a0.visite_source = 'facebook'
+          group by grouping sets ((a0.visite_campagne, a0.visite_contenu), (a0.visite_campagne), ())`,
+    ),
+  ]);
+  const campagnes = new Map<string | null, { chiffres: ChiffresDePub; pubs: Map<string | null, ChiffresDePub> }>();
+  const campagneDe = (nom: string | null) => campagnes.get(nom) ?? campagnes.set(nom, { chiffres: sansChiffres(), pubs: new Map() }).get(nom)!;
+  const pubDe = (campagne: string | null, pub: string | null) => {
+    const c = campagneDe(campagne);
+    return c.pubs.get(pub) ?? c.pubs.set(pub, sansChiffres()).get(pub)!;
+  };
+  const total = { ...sansChiffres(), ailleurs: 0 };
+  for (const v of visites) {
+    const k = n(v.n);
+    pubDe(v.campagne, v.contenu).visiteurs += k;
+    campagneDe(v.campagne).chiffres.visiteurs += k;
+    total.visiteurs += k;
+  }
+  for (const j of jalons) {
+    const cle = j.jalon === "importee" ? "importent" : "paywall";
+    const k = n(j.n);
+    pubDe(j.campagne, j.contenu)[cle] += k;
+    campagneDe(j.campagne).chiffres[cle] += k;
+    total[cle] += k;
+  }
+  /* niveau, le grouping() des deux colonnes : 0 la pub, 1 la campagne (sans la pub), 3 le tout */
+  for (const a of achats) {
+    const chiffres = { acheteurs: n(a.acheteurs), centimes: n(a.centimes) };
+    if (n(a.niveau) === 0) Object.assign(pubDe(a.campagne, a.contenu), chiffres);
+    else if (n(a.niveau) === 1) Object.assign(campagneDe(a.campagne).chiffres, chiffres);
+    else Object.assign(total, chiffres, { ailleurs: n(a.ailleurs) });
+  }
+  return {
+    campagnes: [...campagnes]
+      .map(([campagne, c]) => ({
+        campagne,
+        ...c.chiffres,
+        pubs: [...c.pubs].map(([pub, chiffres]) => ({ pub, ...chiffres })).sort(parPaye((x) => x.pub)),
+      }))
+      .sort(parPaye((x) => x.campagne)),
+    total,
+  };
+}
+
 /**
  * Le pilotage de la période : l’argent, les visiteurs, le tunnel, les sources, ce qui se vend, l’IA et ce qui coince.
  * Les chiffres suivent la fenêtre des autres (fenetresDe : des jours jusqu’à maintenant, ou une période choisie) ; les
@@ -769,6 +862,12 @@ function arriveesDe(visiteurs: { arrivee: string | null; n: string }[], acheteur
  */
 async function pilotageDe(F: ReturnType<typeof fenetresDe>): Promise<Pilotage> {
   const W = F.dans;
+  /*
+   * Les pubs Meta, en même temps que le reste : leur échec remonte où on les attend, plus bas ; sans ce catch, il serait
+   * une promesse rejetée sans suite si le reste échouait avant
+   */
+  const pubs = pubsMetaDe(W);
+  pubs.catch(() => undefined);
   /* Les compteurs (un par jour de Paris) : sur la période en jours entiers */
   const J = F.jours("day");
   /* Les cases : leur début, et la case d’une date (la même expression des deux côtés de la jointure) */
@@ -1065,6 +1164,7 @@ async function pilotageDe(F: ReturnType<typeof fenetresDe>): Promise<Pilotage> {
     sources: [...parSource]
       .map(([source, l]) => ({ source, ...l }))
       .sort((a, b) => b.centimes - a.centimes || b.visiteurs - a.visiteurs || (a.source === null ? 1 : b.source === null ? -1 : 0)),
+    pubs: await pubs,
     arrivees: arriveesDe(visiteursParArrivee, achatsParArrivee),
     quiImporte: { importees: genresDe(convs.map((c) => c.meta)), payees: genresDe(convs.filter((c) => c.payee).map((c) => c.meta)) },
     mix: GROUPES_D_OFFRES.map((groupe) => ({ groupe, ...groupes.get(groupe)! })),

@@ -40,6 +40,7 @@ import { db, schema } from "@/server/db";
 import { env } from "@/server/env";
 import { decrireLaDemande, purgerLOAuth } from "@/server/mcp/acces";
 import { OUTILS } from "@/server/mcp/outils";
+import { aujourdhuiParis } from "@/server/temps";
 import type { ClientOAuth, JetonOAuth, ReponseRpc } from "@/types/api";
 import { compteDeTest } from "./aide/fixtures";
 
@@ -317,6 +318,19 @@ describe("les outils", () => {
     expect(p).toHaveProperty("quiImporte.lAutre.devines");
     /* Le tunnel détaillé : l’import appli par appli aussi */
     expect(contenu((await mcp("tools/call", { name: "tunnel", arguments: { jours: 30 } }, acces)).json!)).toHaveProperty("importParAppli");
+    /* Les pubs Meta : une visite venue d’une pub se range sous sa campagne et sa pub, et le tout dit les acheteurs rangés ailleurs */
+    const campagne = `Campagne ${randomBytes(4).toString("hex")}`;
+    await db()
+      .insert(schema.visites)
+      .values({ jour: aujourdhuiParis().iso, empreinte: randomBytes(16).toString("hex"), source: "facebook", campagne, contenu: "Pub A" });
+    const pubs = contenu((await mcp("tools/call", { name: "pubs", arguments: { jours: 30 } }, acces)).json!) as {
+      jours: number;
+      campagnes: { campagne: string; visiteurs: number; pubs: { pub: string; visiteurs: number; payeEuros: number }[] }[];
+    };
+    expect(pubs.jours).toBe(30);
+    expect(pubs.campagnes.find((c) => c.campagne === campagne)).toMatchObject({ visiteurs: 1, pubs: [{ pub: "Pub A", visiteurs: 1, payeEuros: 0, tauxDAchatPct: null }] });
+    expect(pubs).toHaveProperty("total.acheteursRangesAilleurs");
+    expect(pubs).toHaveProperty("regle");
     /* Les coûts : l’IA avant l’achat, un type d’import par ligne, même vide */
     const couts = contenu((await mcp("tools/call", { name: "couts_ia", arguments: { jours: 7 } }, acces)).json!) as { avantLAchat: { type: string }[] };
     expect(couts.avantLAchat.map((t) => t.type)).toEqual(["Export", "Captures", "Vidéo"]);

@@ -5,12 +5,14 @@ import { useEffect } from "react";
 import { faireSigne } from "@/services/api";
 import type { EtapeVisite } from "@/types";
 import { arriveeDe } from "./chemins";
+import { NOM_UTM_MAX } from "./limites";
 
 /*
  * Le signe des onglets ouverts (POST /api/presence), pour /admin : compter les visiteurs du jour et voir qui est sur le
  * site en ce moment. Sans cookie ni rien de gardé dans le navigateur : un identifiant tiré au hasard au chargement de la
- * page (oublié en la quittant), l’écran où l’on est, d’où l’on vient (utm_source, le site d’avant), et au premier signe
- * la page d’arrivée (son chemin nettoyé, src/lib/chemins.ts).
+ * page (oublié en la quittant), l’écran où l’on est, d’où l’on vient (utm_source et, pour une pub, utm_campaign et
+ * utm_content : le nom de la campagne et celui de la pub ; le site d’avant), et au premier signe la page d’arrivée (son
+ * chemin nettoyé, src/lib/chemins.ts).
  * Un signe toutes les 40 secondes tant que l’onglet est visible, et un tout de suite à chaque changement d’écran.
  * Jamais sur les outils de l’équipe (/admin, /apercu, /styleguide). Un signe raté ne se voit pas (faireSigne).
  */
@@ -47,7 +49,7 @@ function identifiant(): string {
 /* L’état de l’onglet, pour la vie de la page */
 let onglet: string | null = null;
 let premier = true;
-let provenance: { utm?: string; referent?: string } = {};
+let provenance: { utm?: string; campagne?: string; contenu?: string; referent?: string } = {};
 let etapeDuChemin: EtapeVisite | null = null;
 /* Une feuille ouverte par-dessus la page (le paiement, la recharge) l’emporte sur le chemin */
 let etapeDeLaFeuille: EtapeVisite | null = null;
@@ -82,6 +84,17 @@ export function referentDe(referrer: string, origine: string): string | undefine
   }
 }
 
+/**
+ * Le nom de la campagne et celui de la pub d’une adresse (utm_campaign, utm_content), sans les espaces autour, coupés à
+ * NOM_UTM_MAX : ce que le premier signe en dit (le serveur les renettoie). Rien pour un nom absent ou vide.
+ */
+export function nomsDeLaPub(parametres: URLSearchParams): { campagne?: string; contenu?: string } {
+  const nom = (cle: string) => parametres.get(cle)?.trim().slice(0, NOM_UTM_MAX) || undefined;
+  const campagne = nom("utm_campaign");
+  const contenu = nom("utm_content");
+  return { ...(campagne && { campagne }), ...(contenu && { contenu }) };
+}
+
 /* Une feuille ouverte ou refermée : le direct la voit tout de suite, même si l’adresse ne change pas */
 function etapeDeFeuille(etape: EtapeVisite | null): void {
   if (etapeDeLaFeuille === etape) return;
@@ -105,7 +118,7 @@ export function Presence() {
     onglet ??= identifiant();
     const ici = new URL(window.location.href);
     const utm = ici.searchParams.get("utm_source")?.slice(0, 80) || undefined;
-    provenance = { utm, referent: referentDe(document.referrer, ici.origin) };
+    provenance = { utm, ...nomsDeLaPub(ici.searchParams), referent: referentDe(document.referrer, ici.origin) };
     const minuterie = window.setInterval(signe, PERIODE_MS);
     const visibilite = () => {
       if (document.visibilityState === "visible" && Date.now() - dernier >= PERIODE_MS) signe();

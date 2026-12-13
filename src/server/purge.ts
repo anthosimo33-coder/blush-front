@@ -1,5 +1,5 @@
 import "server-only";
-import { and, isNotNull, isNull, lt, not, or } from "drizzle-orm";
+import { and, isNotNull, isNull, lt, not, or, sql } from "drizzle-orm";
 import { jourDeParisAvant } from "@/lib/jours";
 import { alerter } from "./alertes";
 import { purgerLaListe } from "./attente";
@@ -13,7 +13,7 @@ import { purgerLesLecturesDesLots } from "./lots";
 import { purgerLOAuth } from "./mcp/acces";
 import { NAVIGATEUR_GARDE_JOURS } from "./navigateur";
 import { PUBS_META_GARDEES_JOURS } from "./pubs-meta";
-import { PRESENCES_GARDEES_JOURS, VISITES_GARDEES_JOURS } from "./visites";
+import { PRESENCES_GARDEES_JOURS, VISITE_D_UN_ACHAT_JOURS, VISITES_GARDEES_JOURS } from "./visites";
 
 /*
  * La purge quotidienne (Vercel Cron) : on ne garde rien plus longtemps qu’utile.
@@ -30,7 +30,8 @@ import { PRESENCES_GARDEES_JOURS, VISITES_GARDEES_JOURS } from "./visites";
  *   src/server/delivrabilite.ts) : /admin n’en lit que les 7 derniers jours ;
  * - pour /admin (src/server/visites.ts) : les signes des onglets et le fil du direct de plus de deux jours
  *   (PRESENCES_GARDEES_JOURS), les visites et les jalons du tunnel (appli par appli aussi) de plus de 90 jours (VISITES_GARDEES_JOURS), et le sel
- *   des empreintes dès le surlendemain : plus rien ne relie alors une empreinte à une connexion ;
+ *   des empreintes dès le surlendemain : plus rien ne relie alors une empreinte à une connexion ; la dernière visite
+ *   retenue d’un compte (users.derniere_visite) au-delà de 7 jours (VISITE_D_UN_ACHAT_JOURS) : elle n’amène plus d’achat ;
  * - les traces des pubs de Meta gardées sur un achat (achats.pubs_meta, src/server/pubs-meta.ts) de plus de 7 jours
  *   (PUBS_META_GARDEES_JOURS) : un achat jamais payé ne les efface pas de lui-même ;
  * - les erreurs, les mesures de vitesse et les touchers lents des navigateurs de plus de 30 jours (NAVIGATEUR_GARDE_JOURS, src/server/navigateur.ts) ;
@@ -129,6 +130,13 @@ export async function purger(maintenant = new Date()) {
     await db()
       .delete(schema.visites)
       .where(lt(schema.visites.arriveLe, il_y_a(VISITES_GARDEES_JOURS)));
+  });
+  await etape("dernières visites des comptes", async () => {
+    const u = schema.users;
+    await db()
+      .update(u)
+      .set({ derniereVisite: null })
+      .where(and(isNotNull(u.derniereVisite), sql`(${u.derniereVisite}->>'le')::timestamptz < ${il_y_a(VISITE_D_UN_ACHAT_JOURS).toISOString()}::timestamptz`));
   });
   await etape("jalons du tunnel", async () => {
     await db()

@@ -1,6 +1,6 @@
 import { PAIRES, type GroupeDArrivee, type Paire } from "@/contenu/pilotage";
 import { plageLue, type Plage } from "@/lib/jours";
-import type { CaseDuPilotage, Genres, Periode, Pilotage, StatsAdmin } from "@/server/stats";
+import type { CaseDuPilotage, ChiffresDePub, Genres, Periode, Pilotage, StatsAdmin } from "@/server/stats";
 import type { AppKind } from "@/types";
 import type { Direct, GesteDuFil } from "@/types/api";
 import type { Delivrabilite } from "@/server/delivrabilite";
@@ -191,6 +191,62 @@ function arriveesDe({
   const landing = { groupe: "landing" as const, ...accueil, chemins: accueil.visiteurs ? [{ chemin: "/", ...accueil }] : [] };
   const inconnue = avantLeSuivi ? [{ groupe: null, visiteurs: 0, acheteurs: avantLeSuivi, centimes: centimesAvant, chemins: [] }] : [];
   return [landing, ...autres, ...inconnue];
+}
+
+/*
+ * Les pubs Meta d’exemple (des noms inventés) : leur part des visites venues de Facebook, et leur part de ses acheteurs.
+ * Le reste va aux visites sans nom (un lien de Facebook qui n’est pas une pub)
+ */
+const PUBS_D_EXEMPLE: [campagne: string, pub: string, visites: number, achats: number][] = [
+  ["Test ABO – Achat", "Le message vu – Sans filtre", 0.34, 0.4],
+  ["Test ABO – Achat", "La nuit blanche – Témoignage", 0.26, 0.2],
+  ["Test ABO – Achat", "Deux coches bleues – Écran", 0.12, 0],
+  ["Scaling CBO – Achat", "Le message vu – Sans filtre", 0.18, 0.4],
+];
+
+/**
+ * Les pubs Meta d’exemple, tirées de la ligne Facebook des sources (ses visiteurs, ses imports, son paywall), avec un
+ * acheteur de plus que le canal des comptes ne donne à Facebook (`ailleurs` : un compte d’avant le suivi revenu par une
+ * pub). Sans visites comptées, rien.
+ */
+function pubsDe(facebook: Pilotage["sources"][number] | undefined, suivi: boolean): Pilotage["pubs"] {
+  const vide: ChiffresDePub = { visiteurs: 0, importent: 0, paywall: 0, acheteurs: 0, centimes: 0 };
+  if (!facebook || !suivi) return { campagnes: [], total: { ...vide, ailleurs: 0 } };
+  const acheteurs = facebook.acheteurs + 1;
+  const chiffresDe = (visites: number, achats: number): ChiffresDePub => {
+    const a = Math.round(acheteurs * achats);
+    return {
+      visiteurs: Math.round(facebook.visiteurs * visites),
+      importent: Math.round(facebook.importent * visites),
+      paywall: Math.round(facebook.paywall * visites),
+      acheteurs: a,
+      centimes: a * 1650,
+    };
+  };
+  const pubs = PUBS_D_EXEMPLE.map(([campagne, pub, visites, achats]) => ({ campagne, ligne: { pub, ...chiffresDe(visites, achats) } }));
+  const total = { ...chiffresDe(1, 1), ailleurs: 1 };
+  const plus = (a: ChiffresDePub, b: ChiffresDePub): ChiffresDePub => ({
+    visiteurs: a.visiteurs + b.visiteurs,
+    importent: a.importent + b.importent,
+    paywall: a.paywall + b.paywall,
+    acheteurs: a.acheteurs + b.acheteurs,
+    centimes: a.centimes + b.centimes,
+  });
+  const nommees = pubs.map((p) => p.ligne).reduce<ChiffresDePub>(plus, vide);
+  /* Le reste, jamais sous zéro (les arrondis des pubs peuvent dépasser le tout) */
+  const reste = (cle: keyof ChiffresDePub) => Math.max(0, total[cle] - nommees[cle]);
+  const sansNom: ChiffresDePub = {
+    visiteurs: reste("visiteurs"),
+    importent: reste("importent"),
+    paywall: reste("paywall"),
+    acheteurs: reste("acheteurs"),
+    centimes: reste("centimes"),
+  };
+  const campagnes = [...new Set(pubs.map((p) => p.campagne))].map((campagne) => {
+    const siennes = pubs.filter((p) => p.campagne === campagne).map((p) => p.ligne);
+    return { campagne, ...siennes.reduce<ChiffresDePub>(plus, vide), pubs: siennes };
+  });
+  return { campagnes: [...campagnes, { campagne: null, ...sansNom, pubs: [{ pub: null, ...sansNom }] }], total };
 }
 
 /** Le pilotage d’exemple de la période. */
@@ -393,6 +449,10 @@ function pilotageDe(jours: Periode, { calme = false, suivi = true }: Variante, p
     jalonsParAppli,
     quiImporte: quiImporteDe(imports),
     sources,
+    pubs: pubsDe(
+      sources.find((x) => x.source === "facebook"),
+      suivi,
+    ),
     arrivees,
     mix: [
       { groupe: "premium", n: premium, centimes: premium * 1990 },

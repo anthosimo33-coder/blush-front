@@ -258,7 +258,7 @@ describe("le pilotage rangé, rendu", () => {
   });
 
   it.each([
-    ["acquisition", "Acquisition", ["D’où ils viennent", "Pages d’arrivée", "Qui importe"]],
+    ["acquisition", "Acquisition", ["D’où ils viennent", "Pubs Meta", "Pages d’arrivée", "Qui importe"]],
     ["tunnel", "Tunnel", ["Le tunnel", "L’import, écran par écran", "Le paywall, jusqu’au paiement", "Le haut du paywall"]],
     ["ventes", "Ventes", ["Ce qui se vend", "La vente dans le chat", "Les mails des séquences"]],
     ["couts", "Coûts et marge", ["Ce que coûte l’IA", "L’IA avant l’achat", "Archivé"]],
@@ -277,6 +277,34 @@ describe("le pilotage rangé, rendu", () => {
     expect(ici.length).toBeGreaterThan(0);
     for (const lien of ici) expect(lien).toContain('aria-current="page"');
     expect(html).toContain(`href="/apercu/admin?vue=${vue}&amp;p=30"`);
+  });
+
+  it.each([1, 7, 30] as const)(
+    "les pubs Meta sur %i jour(s) : chaque campagne puis ses pubs, la ligne sans nom en dernier, le tout et les acheteurs rangés ailleurs",
+    (jours: Periode) => {
+      const s = statsDExemple(jours);
+      const html = rendu("acquisition", s);
+      const t = texte(html);
+      expect(html).toContain(`aria-label="Comment lire ${AIDES_DU_PILOTAGE.pubs.de}"`);
+      expect(html).toContain('id="pubs"');
+      /* Les lignes dans l’ordre des chiffres : chaque campagne, ses pubs sous elle, et « Sans nom de pub » au bout */
+      const carte = html.slice(html.indexOf('id="pubs"'), html.indexOf("Les parts à partir de"));
+      const lignes = [...carte.matchAll(/<th scope="row"[^>]*>([^<]+)<\/th>/g)].map((m) => m[1]);
+      const attendues = s.pilotage.pubs.campagnes.flatMap((c) => [c.campagne ?? "Sans nom de pub", ...(c.campagne === null ? [] : c.pubs.map((x) => x.pub ?? "Sans nom de pub"))]);
+      expect(lignes).toEqual(attendues);
+      expect(lignes.at(-1)).toBe("Sans nom de pub");
+      expect(lignes).toContain("Le message vu – Sans filtre");
+      const { total } = s.pilotage.pubs;
+      expect(t).toContain(`Toutes les visites venues de Facebook\u00a0: ${total.visiteurs}\u00a0visiteurs`);
+      expect(t).toContain("Dont 1\u00a0acheteur que «\u00a0D’où ils viennent\u00a0» range ailleurs");
+    },
+  );
+
+  it("les pubs Meta sans visites comptées : la carte le dit, sans tableau", () => {
+    const t = texte(rendu("acquisition", statsDExemple(7, { suivi: false })));
+    expect(t).toContain("Pubs Meta");
+    expect(t).toContain("Aucune visite venue de Facebook sur la période.");
+    expect(t).not.toContain("Sans nom de pub :");
   });
 
   it("une période choisie au calendrier : des jours entiers, gardés dans les adresses du menu", () => {
