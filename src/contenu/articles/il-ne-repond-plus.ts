@@ -9,24 +9,26 @@ export const IL_NE_REPOND_PLUS: Article = {
   theme: "Les silences",
   titre: "Il ne répond plus à mes messages\u00a0: ce que ça peut vouloir dire, et quoi faire ce soir",
   surligne: { situation: "ne répond plus", action: "ce soir" },
-  description: "Pourquoi il ne répond plus, comment faire la différence entre une pause et une fin, et le seul message à envoyer ce soir. Avec des convs d’exemple inventées.",
+  description:
+    "Pourquoi il ne répond plus à tes messages ou à tes appels, comment faire la différence entre une pause et une fin, et le seul message à envoyer ce soir. Avec des convs d’exemple inventées.",
   motCle: "il ne répond plus à mes messages",
   zone: "verte",
   publieLe: "2026-11-04",
-  misAJourLe: "2026-11-05",
+  misAJourLe: "2026-12-14",
   changements: [
     { le: "2026-11-04", quoi: "Publication" },
     { le: "2026-11-05", quoi: "Pour se voir, quand une fille écrit à un garçon\u00a0: une perche plutôt qu’une invitation" },
+    { le: "2026-12-14", quoi: "Des repères selon son rythme, une section sur les appels, et une question sur WhatsApp et les SMS" },
   ],
-  valideLe: "2026-11-05",
+  valideLe: "2026-12-14",
   sources: [
-    { titre: "Le Robert, définition de «\u00a0ghoster\u00a0»", url: "https://dictionnaire.lerobert.com/definition/ghoster", consulteLe: "2026-11-03" },
-    { titre: "Fil Santé Jeunes, «\u00a0Le ghosting\u00a0»", url: "https://www.filsantejeunes.com/le-ghosting-20830", consulteLe: "2026-11-03" },
+    { titre: "Le Robert, définition de «\u00a0ghoster\u00a0»", url: "https://dictionnaire.lerobert.com/definition/ghoster", consulteLe: "2026-12-14" },
+    { titre: "Fil Santé Jeunes, «\u00a0Le ghosting\u00a0»", url: "https://www.filsantejeunes.com/le-ghosting-20830", consulteLe: "2026-12-14" },
     {
       titre:
         "Navarro, Larrañaga, Yubero et Víllora, «\u00a0Psychological Correlates of Ghosting and Breadcrumbing Experiences: A Preliminary Study among Adults\u00a0», International Journal of Environmental Research and Public Health, 2020",
       url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7037474/",
-      consulteLe: "2026-11-03",
+      consulteLe: "2026-12-14",
     },
   ],
   reponseCourte:
@@ -86,8 +88,19 @@ export const IL_NE_REPOND_PLUS: Article = {
       blocs: [
         {
           type: "paragraphe",
-          texte:
-            "Compare son silence à son rythme d’avant, pas à celui de tes potes. S’il répondait le soir même et laisse passer trois jours, c’est une info. S’il a toujours mis deux jours, beaucoup moins.",
+          texte: "Compare son silence à son rythme d’avant, pas à celui de tes potes. Trois cas, du plus léger au plus net\u00a0:",
+        },
+        {
+          type: "liste",
+          elements: [
+            "Un soir sans réponse, alors qu’il répond d’habitude dans l’heure\u00a0: un écart, rien de plus. Attends le lendemain avant d’écrire.",
+            "Trois jours, alors qu’il répondait le soir même\u00a0: là, c’est une info. Regarde ce qui précédait le silence, puis envoie ton seul message.",
+            "Une dizaine de jours sans rien, alors que tu lui as écrit deux fois\u00a0: le signe est net. Tu arrêtes de relancer.",
+          ],
+        },
+        {
+          type: "paragraphe",
+          texte: "S’il a toujours mis deux jours à répondre, trois jours de silence disent beaucoup moins.",
         },
         {
           type: "paragraphe",
@@ -102,6 +115,16 @@ export const IL_NE_REPOND_PLUS: Article = {
             { de: "moi", texte: "le nouveau film de science-fiction sort samedi, il a l’air ouf 🎬" },
           ],
           legende: "Deux mots, aucune question en retour, puis le silence après une idée de sortie. Un soir ne prouve rien\u00a0; si ça se répète, c’est une réponse.",
+        },
+        {
+          type: "paragraphe",
+          texte:
+            "Il y a aussi les miettes\u00a0: un message de temps en temps, sans jamais de suite. Une étude espagnole a interrogé 626 adultes de 18 à 40 ans. Ceux qui en recevaient trois fois ou plus par an se disaient moins satisfaits de leur vie, et plus seuls.",
+        },
+        {
+          type: "paragraphe",
+          texte:
+            "Chez ceux qui avaient été ghostés, elle ne trouvait pas ce lien. C’est un lien, pas une preuve, et l’étude se dit préliminaire. Si ses messages reviennent au compte-gouttes, tu n’as pas à attendre le suivant.",
         },
         {
           type: "regarde",
@@ -137,7 +160,7 @@ export const IL_NE_REPOND_PLUS: Article = {
         },
         {
           type: "paragraphe",
-          texte: "Attends d’abord que son silence dépasse son rythme habituel. S’il répond d’ordinaire le lendemain, un message ce soir arrive trop tôt.",
+          texte: "Attends d’abord que son silence dépasse nettement son rythme habituel. S’il répond d’ordinaire le lendemain, un message ce soir arrive trop tôt.",
         },
         {
           type: "conv",
@@ -154,6 +177,15 @@ export const IL_NE_REPOND_PLUS: Article = {
             "Une fois le message parti, pose ton téléphone. Appelle une amie, lance une série, fais autre chose de ta soirée\u00a0: attendre devant l’écran ne le fera pas répondre plus vite.",
         },
         {
+          type: "paragraphe",
+          texte:
+            "Et s’il ne répond pas à ce message non plus, tu arrêtes d’écrire. Tu n’as pas besoin de son explication pour passer à autre chose, et son silence n’est pas une note sur toi.",
+        },
+        {
+          type: "paragraphe",
+          texte: "C’est aussi la règle de BLUSH\u00a0: quand l’autre ne répond plus, il ne te rédige pas de relance de plus. Il t’aide plutôt à passer à autre chose.",
+        },
+        {
           type: "pieges",
           pieges: [
             "Enchaîner les relances jusqu’à obtenir une réponse",
@@ -161,31 +193,61 @@ export const IL_NE_REPOND_PLUS: Article = {
             "Passer la soirée sur son profil à chercher un indice",
           ],
         },
-        { type: "blush", bulles: ["une perche, et tu poses le tel\u00a0: pas trois relances"] },
+        {
+          type: "blush",
+          bulles: [
+            "une perche, et tu poses le tel\u00a0: pas trois relances",
+            "toujours rien\u00a0? tu lui dois pas une relance de plus",
+            "son silence, c’est pas une note sur toi",
+          ],
+        },
       ],
     },
     {
-      question: "Et s’il ne répond pas à ce message non plus\u00a0?",
+      question: "Il ne répond pas au téléphone, ni à mes appels\u00a0: qu’est-ce que ça change\u00a0?",
       blocs: [
         {
           type: "paragraphe",
-          texte: "Tu arrêtes d’écrire. Tu n’as pas besoin de son explication pour passer à autre chose, et son silence n’est pas une note sur toi.",
-        },
-        {
-          type: "paragraphe",
-          texte: "C’est aussi la règle de BLUSH\u00a0: quand l’autre ne répond plus, il ne te rédige pas de relance de plus. Il t’aide plutôt à passer à autre chose.",
+          texte: "Un appel manqué en dit moins qu’un message laissé sans réponse. Ce qui compte, c’est la suite\u00a0: s’il rappelle, ou s’il t’écrit après.",
         },
         {
           type: "paragraphe",
           texte:
-            "Il y a aussi les miettes\u00a0: un message de temps en temps, sans jamais de suite. Une étude espagnole a interrogé 626 adultes de 18 à 40 ans. Ceux qui en avaient reçu au moins trois fois dans l’année se disaient moins satisfaits de leur vie, et plus seuls.",
+            "On ne décroche pas toujours\u00a0: au travail, dans le bruit, ou parce qu’on préfère écrire. Un appel tombe à un moment précis, un message peut attendre le bon moment.",
+        },
+        {
+          type: "paragraphe",
+          texte: "Si c’est à tes messages qu’il ne répond plus, l’appeler ne contourne pas son silence. Tu t’en tiens à ton seul message.",
+        },
+        {
+          type: "paragraphe",
+          texte: "Si vous vous appelez d’habitude, appelle une fois, pas trois. S’il ne décroche pas, envoie un message court qui dit pourquoi tu appelais, sans urgence.",
+        },
+        {
+          type: "conv",
+          repliques: [
+            { de: "moi", texte: "je t’ai appelé pour te raconter un truc, rien d’urgent 😄" },
+            { de: "autre", texte: "j’étais en réunion, désolé\u00a0! je te rappelle à 19h\u00a0?" },
+            { de: "moi", texte: "19h parfait" },
+          ],
+          legende: "Un appel, puis un message léger qui dit pourquoi. Il était pris, et il propose de lui-même de rappeler.",
         },
         {
           type: "paragraphe",
           texte:
-            "Chez ceux qui avaient été ghostés, elle ne trouvait pas ce lien. C’est un lien, pas une preuve, et l’étude se dit préliminaire. Si ses messages reviennent au compte-gouttes, tu n’as pas à attendre le suivant.",
+            "S’il ne rappelle pas et laisse ton message sans réponse, c’est la même règle que pour un texto\u00a0: tu t’arrêtes là. Une série d’appels ne lui donnera pas plus envie de décrocher.",
         },
-        { type: "blush", bulles: ["tu lui dois pas une relance de plus", "son silence, c’est pas une note sur toi"] },
+        {
+          type: "paragraphe",
+          texte:
+            "Si vous êtes ensemble et que tes appels restent souvent sans réponse, parles-en quand vous vous voyez. Dis ce qui te manque, un moment pour vous parler par exemple, sans lui demander de comptes.",
+        },
+        {
+          type: "paragraphe",
+          texte:
+            "BLUSH voit les appels que montre ton export Instagram ou WhatsApp\u00a0: quand ils ont eu lieu, et ceux restés sans réponse. Sur des captures, il voit ceux qui y figurent, à une heure approximative. Il ne les écoute pas\u00a0: ce que vous vous êtes dit au téléphone, il ne le sait pas.",
+        },
+        { type: "blush", bulles: ["un appel manqué, c’est pas un message ignoré", "il répond plus à tes messages\u00a0? l’appeler y change rien"] },
       ],
     },
   ],
@@ -200,9 +262,9 @@ export const IL_NE_REPOND_PLUS: Article = {
       reponse: "Pas grand-chose. Bloquer demande un geste, se taire n’en demande aucun. Ne pas te bloquer ne veut pas dire qu’il attend ton message.",
     },
     {
-      question: "Il ne répond plus à mes SMS ni à mes appels, que faire\u00a0?",
+      question: "Il ne répond plus sur WhatsApp ou par SMS\u00a0: ça veut dire autre chose\u00a0?",
       reponse:
-        "La même chose que pour un message\u00a0: si ton dernier texto attend encore, tu as déjà posé ta question, et tu t’arrêtes là. Multiplier les appels ne lui donnera pas plus envie de répondre, et ça te laisse dans l’attente.",
+        "Non\u00a0: sur WhatsApp comme par SMS, compare son silence à son rythme d’avant, puis un seul message, et tu t’arrêtes. Un export WhatsApp garde l’heure exacte de chaque message\u00a0; les SMS passent par des captures d’écran, qui ne la donnent qu’à peu près. Son «\u00a0en ligne\u00a0», lui, ne t’apprend rien\u00a0: inutile de le guetter.",
     },
     {
       question: "Il ne me répond plus mais regarde mes stories, pourquoi\u00a0?",
@@ -210,5 +272,13 @@ export const IL_NE_REPOND_PLUS: Article = {
         "Regarder une story ne demande aucun effort, répondre en demande un. Ce n’est pas un message pour toi, et ça ne dit rien de ce qu’il veut\u00a0: ne bâtis rien dessus.",
     },
   ],
-  lies: ["il-met-du-temps-a-repondre", "il-voit-mes-messages", "interesse-par-message", "ghosting", "breadcrumbing", "analyser-une-conversation-whatsapp"],
+  lies: [
+    "il-met-du-temps-a-repondre",
+    "il-voit-mes-messages",
+    "interesse-par-message",
+    "ghosting",
+    "breadcrumbing",
+    "analyser-une-conversation-whatsapp",
+    "analyser-une-conversation-instagram",
+  ],
 };
