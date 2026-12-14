@@ -14,25 +14,26 @@ export const IL_MET_DU_TEMPS_A_REPONDRE: Article = {
   motCle: "il met du temps à répondre que faire",
   zone: "verte",
   publieLe: "2026-11-04",
-  misAJourLe: "2026-11-05",
+  misAJourLe: "2026-12-14",
   changements: [
     { le: "2026-11-04", quoi: "Publication" },
     { le: "2026-11-05", quoi: "Pour se voir, quand une fille écrit à un garçon\u00a0: une perche plutôt qu’une invitation" },
+    { le: "2026-12-14", quoi: "Des repères selon le délai, quoi lui répondre quand il revient des heures après, et le temps de réponse par SMS" },
   ],
-  valideLe: "2026-11-05",
+  valideLe: "2026-12-14",
   sources: [
     {
       titre: "Kalman, Ravid, Raban et Rafaeli, «\u00a0Are you still waiting for an answer? The Chronemics of Asynchronous Written CMC\u00a0» (Open University of Israel)",
       url: "https://www.openu.ac.il/personal_sites/download/yoram-kalman/Are-you-still-waiting-for-an-answer.pdf",
-      consulteLe: "2026-11-03",
+      consulteLe: "2026-12-14",
     },
     {
       titre:
         "Teichmann et al., «\u00a0How the timing of texting triggers romantic interest after the first date\u00a0», Journal of Social and Personal Relationships, 2026 (université Leuphana de Lunebourg)",
-      url: "https://fis.leuphana.de/en/publications/how-the-timing-of-texting-triggers-romantic-interest-after-the-fi/",
-      consulteLe: "2026-11-03",
+      url: "https://doi.org/10.48548/pubdata-3929",
+      consulteLe: "2026-12-14",
     },
-    { titre: "Le Robert, «\u00a0ghoster\u00a0»", url: "https://dictionnaire.lerobert.com/definition/ghoster", consulteLe: "2026-11-03" },
+    { titre: "Le Robert, «\u00a0ghoster\u00a0»", url: "https://dictionnaire.lerobert.com/definition/ghoster", consulteLe: "2026-12-14" },
   ],
   reponseCourte:
     "Quand il met du temps à répondre, compare ce délai à son rythme à lui, pas à une règle\u00a0: chacun répond selon sa journée. Ça compte quand ses réponses ralentissent par rapport à ce rythme, raccourcissent, ou quand c’est toujours toi qui relances. Que faire\u00a0: pas de message pour combler, une idée de sortie glissée une fois, puis de l’espace.",
@@ -57,8 +58,17 @@ export const IL_MET_DU_TEMPS_A_REPONDRE: Article = {
         },
         {
           type: "paragraphe",
-          texte:
-            "Concrètement, s’il te répond d’habitude en vingt minutes, deux heures, c’est plus long que d’habitude sans être rare. Une journée entière, alors que vous vous écriviez tous les jours, c’est bien au-delà.",
+          texte: "Concrètement, chaque délai se lit face à ce qu’il fait d’habitude. Quelques repères, et ce que tu peux faire\u00a0:",
+        },
+        {
+          type: "liste",
+          elements: [
+            "Deux ou trois heures en journée, alors qu’il répond d’habitude en vingt minutes\u00a0: c’est plus long, sans être rare. Il est sans doute pris\u00a0: tu n’ajoutes rien.",
+            "Une soirée entière, alors que vous vous parlez d’habitude le soir\u00a0: c’est inhabituel, pas encore un signe. Laisse passer la nuit.",
+            "Un jour entier, alors que vous vous écriviez chaque jour\u00a0: là, son rythme a changé. Regarde ce que contient sa réponse quand elle arrive.",
+            "Plusieurs jours, alors qu’il répondait dans la journée\u00a0: c’est un vrai décalage. Écris une fois, léger, puis laisse-lui la suite.",
+            "Des réponses un peu plus tardives chaque semaine, sans retour à son rythme d’avant\u00a0: là, c’est la conv qui change. Arrête de relancer, et regarde s’il revient de lui-même.",
+          ],
         },
         { type: "blush", bulles: ["compare-le à lui, pas à ta pote qui répond en quatre secondes"] },
       ],
@@ -132,7 +142,7 @@ export const IL_MET_DU_TEMPS_A_REPONDRE: Article = {
         {
           type: "paragraphe",
           texte:
-            "Sur des captures d’écran, les heures se lisent mal. BLUSH n’en tire alors ni délai, ni relance, ni heure du soir\u00a0: il lit ce que disent les messages, et leur longueur. Un export Instagram ou WhatsApp, lui, garde l’heure exacte de chaque message.",
+            "Sur des captures d’écran, les heures se lisent mal. BLUSH n’en tire alors ni délai, ni relance, ni heure du soir, ni la semaine où ses messages ont baissé. Il lit ce que disent les messages, et leur longueur. Un export Instagram ou WhatsApp, lui, garde l’heure exacte de chaque message.",
         },
         { type: "blush", bulles: ["deux mots le lendemain après des semaines de longs messages, ça raconte plus que l’heure d’envoi"] },
       ],
@@ -173,12 +183,57 @@ export const IL_MET_DU_TEMPS_A_REPONDRE: Article = {
         { type: "blush", bulles: ["une perche, il la saisit ou il la laisse passer", "dans les deux cas t’as ta réponse"] },
       ],
     },
+    {
+      question: "Il te répond enfin, des heures après\u00a0: qu’est-ce que tu lui réponds\u00a0?",
+      blocs: [
+        {
+          type: "paragraphe",
+          texte:
+            "Tu réponds à ce qu’il t’écrit, pas à l’heure où il l’écrit. Pas de «\u00a0enfin\u00a0!\u00a0», pas de «\u00a0t’étais où\u00a0?\u00a0»\u00a0: l’attente ne se rattrape pas en un message.",
+        },
+        {
+          type: "paragraphe",
+          texte: "Il revient avec une vraie réponse, et une excuse\u00a0? Réponds normalement, sur le ton d’avant. Lui faire payer l’attente gâcherait une conv qui va bien.",
+        },
+        {
+          type: "paragraphe",
+          texte:
+            "Il revient avec deux mots, sans question\u00a0? Réponds simplement, sans en faire plus que lui, et sans relancer derrière. S’il traverse une période chargée, une question sur lui passe avant le reste.",
+        },
+        {
+          type: "paragraphe",
+          texte:
+            "Il revient après plusieurs jours, comme si de rien n’était\u00a0? Tu peux répondre léger, sans lui demander de comptes. Et si ce silence t’a coupé l’envie, rien ne t’oblige à faire semblant.",
+        },
+        {
+          type: "paragraphe",
+          texte:
+            "Pour se voir, glisse une perche et laisse-le poser le jour\u00a0; s’il reste flou, renvoie-lui la balle sans choisir la date. Entre deux garçons, pas besoin de perche\u00a0: propose un soir et une heure.",
+        },
+        {
+          type: "conv",
+          repliques: [
+            { de: "autre", texte: "ça y est j’ai fini la série que tu m’avais conseillée 😭" },
+            { de: "moi", texte: "un homme de goût. par contre le bowling à côté du ciné, toujours pas testé 👀" },
+            { de: "autre", texte: "grave, faudra qu’on aille tester ça" },
+            { de: "moi", texte: "je te laisse choisir le soir alors 😌" },
+          ],
+          legende: "Il revient quatre jours après, sans en parler. Tu restes légère, tu glisses une envie, et quand il reste vague, tu lui laisses choisir le soir.",
+        },
+        {
+          type: "paragraphe",
+          texte:
+            "Pas besoin non plus de lui rendre son retard. Une expérience publiée en 2026 portait sur le premier message après un premier rendez-vous imaginé. Envoyé deux jours après, ce message faisait paraître son auteur moins fiable que s’il arrivait tout de suite ou le lendemain matin.",
+        },
+        { type: "blush", bulles: ["réponds à son message, pas à son retard"] },
+      ],
+    },
   ],
   faq: [
     {
-      question: "Il met des heures à répondre à mes messages, c’est mauvais signe\u00a0?",
+      question: "Temps de réponse par SMS\u00a0: qu’est-ce que ça veut dire chez un homme\u00a0?",
       reponse:
-        "Pas en soi. Si c’est son rythme depuis le début, ce sont ses habitudes. Regarde plutôt si ce rythme a changé, et si ses réponses ont encore quelque chose dedans\u00a0: une question, un détail, une envie de se voir.",
+        "Chez un homme comme chez n’importe qui, aucune grille ne traduit des heures en sentiments, par SMS comme ailleurs. Compare son délai d’aujourd’hui à celui qu’il a d’habitude. Puis regarde ce qu’il t’écrit\u00a0: une question, un détail retenu ou une envie de se voir en disent plus que l’heure d’envoi.",
     },
     {
       question: "Il met plusieurs jours à répondre, ça veut dire quoi\u00a0?",
