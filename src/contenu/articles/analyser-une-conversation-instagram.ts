@@ -13,9 +13,9 @@ export const ANALYSER_UNE_CONVERSATION_INSTAGRAM: Article = {
     "Captures d’écran ou export de tes messages\u00a0: lequel choisir pour analyser une conversation Instagram, comment exporter tes DM pas à pas, et ce que BLUSH en lit.",
   motCle: "analyse conversation instagram",
   zone: "verte",
-  publieLe: "2026-12-18",
-  misAJourLe: "2026-12-18",
-  changements: [{ le: "2026-12-18", quoi: "Publication" }],
+  publieLe: "2026-12-14",
+  misAJourLe: "2026-12-14",
+  changements: [{ le: "2026-12-14", quoi: "Publication" }],
   valideLe: "2026-12-14",
   sources: [
     {
