@@ -1,4 +1,5 @@
 import { ANALYSER_UNE_CONVERSATION_INSTAGRAM } from "./analyser-une-conversation-instagram";
+import { ANALYSER_UNE_CONVERSATION_WHATSAPP } from "./analyser-une-conversation-whatsapp";
 import { BREADCRUMBING } from "./breadcrumbing";
 import { GHOSTING } from "./ghosting";
 import { IL_MET_DU_TEMPS_A_REPONDRE } from "./il-met-du-temps-a-repondre";
@@ -31,6 +32,7 @@ export const ARTICLES: readonly Article[] = [
   BREADCRUMBING,
   LOVE_BOMBING,
   ANALYSER_UNE_CONVERSATION_INSTAGRAM,
+  ANALYSER_UNE_CONVERSATION_WHATSAPP,
 ];
 
 /** Combien de sources datées cite un article (charte, règle 15) : les garde-fous l’exigent (tests/aide/articles.ts), /methode le dit. */
