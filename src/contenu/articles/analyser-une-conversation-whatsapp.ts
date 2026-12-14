@@ -229,5 +229,5 @@ export const ANALYSER_UNE_CONVERSATION_WHATSAPP: Article = {
         "WhatsApp n’en annonce pas dans son aide, et BLUSH en demande au moins 50. Si la discussion est trop longue pour partir en entier, BLUSH en garde la partie récente, et te dit combien de mois il lit.",
     },
   ],
-  lies: ["analyser-une-conversation-instagram", "il-voit-mes-messages", "il-met-du-temps-a-repondre", "ghosting"],
+  lies: ["analyser-une-conversation-instagram", "il-voit-mes-messages", "il-met-du-temps-a-repondre", "ghosting", "il-ne-repond-plus"],
 };
