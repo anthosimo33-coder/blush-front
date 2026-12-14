@@ -29,19 +29,25 @@ export const SOURCES = { min: 2, max: 5 } as const;
 /** La pastille de chaque mini-conv d’un article (src/components/article/blocs.tsx), que /methode cite. */
 export const EXEMPLE_INVENTE = "exemple inventé";
 
-/** Les deux rubriques : leur adresse, leur nom (le fil d’Ariane, le titre du hub) et la phrase de leur hub. */
+/**
+ * Les deux rubriques : leur adresse, leur nom (le fil d’Ariane, le titre du hub, le pied de la landing), le titre de leur
+ * hub dans les moteurs (`titre`, suivi de « · BLUSH » : un nom seul ne dit pas de quoi parle la page, plan SEO du
+ * 14 décembre 2026) et la phrase de leur hub.
+ */
 export const RUBRIQUES = {
   guide: {
     chemin: "/guides",
     nom: "Guides",
+    titre: "Guides\u00a0: comprendre une conv avec ton crush",
     sous: "Ce qui se passe dans une conv, expliqué simplement\u00a0: ce que ça peut vouloir dire, des exemples inventés, et ce que BLUSH regarde.",
   },
   lexique: {
     chemin: "/lexique",
     nom: "Lexique",
+    titre: "Lexique\u00a0: les mots des convs et des crushs",
     sous: "Les mots des convs et des crushs, définis en une phrase, avec un exemple inventé.",
   },
-} as const satisfies Record<Genre, { chemin: `/${string}`; nom: string; sous: string }>;
+} as const satisfies Record<Genre, { chemin: `/${string}`; nom: string; titre: string; sous: string }>;
 
 /** L’adresse d’un article : /guides/<slug> ou /lexique/<slug>. */
 export const cheminDe = ({ genre, slug }: Pick<Article, "genre" | "slug">) => `${RUBRIQUES[genre].chemin}/${slug}` as const;

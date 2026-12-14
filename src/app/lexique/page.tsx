@@ -12,7 +12,7 @@ import { URL_SITE } from "@/server/env";
  */
 export function generateMetadata(): Metadata {
   if (!articlesDu("lexique").length) return {};
-  return pagePublique(RUBRIQUES.lexique.chemin, { title: RUBRIQUES.lexique.nom, description: RUBRIQUES.lexique.sous });
+  return pagePublique(RUBRIQUES.lexique.chemin, { title: RUBRIQUES.lexique.titre, description: RUBRIQUES.lexique.sous });
 }
 
 export default function Page() {

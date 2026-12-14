@@ -12,7 +12,7 @@ import { URL_SITE } from "@/server/env";
  */
 export function generateMetadata(): Metadata {
   if (!articlesDu("guide").length) return {};
-  return pagePublique(RUBRIQUES.guide.chemin, { title: RUBRIQUES.guide.nom, description: RUBRIQUES.guide.sous });
+  return pagePublique(RUBRIQUES.guide.chemin, { title: RUBRIQUES.guide.titre, description: RUBRIQUES.guide.sous });
 }
 
 export default function Page() {

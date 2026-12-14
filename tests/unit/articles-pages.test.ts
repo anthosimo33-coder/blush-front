@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ctaDe } from "@/components/landing/cta";
 import { LIGNES_D_ECOUTE, LIGNES_PAR_SITUATION, NUMEROS_D_URGENCE, URGENCES } from "@/contenu/aide";
-import { ARTICLES, liesDe } from "@/contenu/articles";
+import { ARTICLES, liesDe, RUBRIQUES } from "@/contenu/articles";
 import type { Article } from "@/contenu/articles/types";
 import { PHRASE_D_IDENTITE } from "@/contenu/identite";
 import { EDITEUR } from "@/contenu/mentions-legales";
@@ -330,7 +330,8 @@ describe("les guides et le lexique, avec des articles", () => {
 
   it("les hubs : chaque article de la rubrique avec sa description, l’autre rubrique, et leurs données structurées", async () => {
     const hub = await import("@/app/guides/page");
-    expect(hub.generateMetadata()).toMatchObject({ alternates: { canonical: "/guides" }, title: "Guides" });
+    /* Dans les moteurs, un titre qui dit de quoi parle la page ; sur la page, le nom seul (le h1, plus bas) */
+    expect(hub.generateMetadata()).toMatchObject({ alternates: { canonical: "/guides" }, title: RUBRIQUES.guide.titre });
     const html = renderToStaticMarkup(hub.default());
     const t = texte(html);
     expect(t).not.toMatch(SALE);
