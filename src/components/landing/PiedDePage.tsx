@@ -181,12 +181,14 @@ export function PiedDePage({ retour }: { retour: Retour }) {
               <LienDuPied href="/mentions-legales">Mentions légales</LienDuPied>
             </nav>
             {/*
-              Une ligne plus discrète, sous les liens : les guides d’abord, puis les pages de confiance (qui est BLUSH, comment
-              ses guides sont faits, les numéros d’aide). Le lien vers /guides part de la page que Google visite le plus : il
-              lui dit que les guides comptent (plan SEO, 18 novembre 2026).
+              Une ligne plus discrète, sous les liens : les guides et le lexique d’abord, puis les pages de confiance (qui est
+              BLUSH, comment ses guides sont faits, les numéros d’aide). Les liens vers /guides et /lexique partent de la page que
+              Google visite le plus : ils lui disent que ces pages comptent (plan SEO, 18 novembre puis 14 décembre 2026 ; sans ce
+              lien, le lexique était à deux clics de la landing).
             */}
             <nav aria-label="À propos de BLUSH" className="flex flex-wrap gap-x-5 text-note font-extrabold lg:gap-x-6 xl:gap-x-8">
               <LienDuPied href={RUBRIQUES.guide.chemin}>{RUBRIQUES.guide.nom}</LienDuPied>
+              <LienDuPied href={RUBRIQUES.lexique.chemin}>{RUBRIQUES.lexique.nom}</LienDuPied>
               {PAGES_DE_CONFIANCE.map((p) => (
                 <LienDuPied key={p.href} href={p.href}>
                   {p.nom}

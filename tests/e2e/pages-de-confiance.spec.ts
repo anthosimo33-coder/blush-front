@@ -86,12 +86,13 @@ test("sans JavaScript, les trois pages se lisent en entier : leur titre, leur co
   }
 });
 
-test("la landing y mène par son pied de page (après le lien vers les guides), puis chaque page mène aux deux autres", async ({ page }) => {
+test("la landing y mène par son pied de page (après les liens vers les guides et le lexique), puis chaque page mène aux deux autres", async ({ page }) => {
   await page.goto("/");
   /* Une ligne à part dans le pied de la landing, sous ses liens */
   const pied = page.getByRole("contentinfo").getByRole("navigation", { name: "À propos de BLUSH" });
   for (const { nom, href } of [
     { nom: RUBRIQUES.guide.nom, href: RUBRIQUES.guide.chemin },
+    { nom: RUBRIQUES.lexique.nom, href: RUBRIQUES.lexique.chemin },
     { nom: A_PROPOS.court, href: "/a-propos" },
     { nom: METHODE.court, href: "/methode" },
     { nom: PAGE_AIDE.court, href: "/aide" },
