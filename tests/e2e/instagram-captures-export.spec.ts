@@ -37,7 +37,7 @@ test("Instagram : l’export JSON importé, les prénoms accentués bien relus, 
     await expect(page).toHaveURL(/\/importer\/export\?app=instagram$/);
     await expect(page.getByRole("heading", { level: 1, name: "Exporte votre conv." })).toBeVisible();
     await expect(page.getByRole("radio", { name: "Instagram" })).toBeChecked();
-    await expect(page.getByText("Choisis seulement Messages, au format JSON")).toBeVisible();
+    await expect(page.getByText("Exporter vers l’appareil, puis Messages seulement, Depuis le début, en JSON")).toBeVisible();
   });
 
   await test.step("le message_1.json est lu : 64 messages, 2 vocaux, du 4 au 7 septembre", async () => {
@@ -94,7 +94,7 @@ test("Instagram : l’export HTML (message_1.html) se lit comme le JSON, ses heu
     await page.getByRole("radio", { name: "Instagram" }).click();
     await expect(page).toHaveURL(/\/importer\/export\?app=instagram$/);
     await expect(page.getByRole("radio", { name: "Instagram" })).toBeChecked();
-    await expect(page.getByText("Choisis seulement Messages, au format JSON")).toBeVisible();
+    await expect(page.getByText("Exporter vers l’appareil, puis Messages seulement, Depuis le début, en JSON")).toBeVisible();
     await expect(page.getByText("Exporter la discussion, sans médias")).toHaveCount(0);
   });
 

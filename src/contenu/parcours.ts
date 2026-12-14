@@ -57,6 +57,21 @@ export const READING_STEPS_AVANT_PAIEMENT = [
   "Ton rapport est prêt",
 ];
 
+/*
+ * Les étapes de l’export Instagram, les mêmes sur iPhone et Android : celles de l’aide d’Instagram (« Consulter vos
+ * informations Instagram et en exporter une copie », help.instagram.com/181231772500920, lue le 14 décembre 2026),
+ * et les libellés qu’elle n’écrit pas, vérifiés le même jour sur un téléphone (la case « Messages », « JSON », la plage
+ * « Depuis le début », alors que « Dernière année » est cochée par défaut : sans elle, le début de l’histoire manque).
+ * Selon les comptes, le menu s’appelle « Compte Meta » ou « Espace Comptes ». Le fichier, un .zip, peut mettre jusqu’à
+ * 30 jours à arriver, puis reste 4 jours dans « Téléchargements disponibles » ; il se donne tel quel, sans le dézipper.
+ */
+const ETAPES_INSTAGRAM = [
+  "Ton profil, puis ☰ et Compte Meta (ou Espace Comptes)",
+  "Vos informations et autorisations, Exporter vos informations, puis Créer une exportation",
+  "Exporter vers l’appareil, puis Messages seulement, Depuis le début, en JSON",
+  "Démarrer l’exportation, puis choisis le fichier quand Instagram te prévient",
+] as const;
+
 /** Étapes d’export par appli (iMessage ne s’exporte pas : on filme son écran). La version iPhone/Android est choisie selon l’appareil. */
 export const EXPORT_STEPS = {
   whatsapp: {
@@ -72,29 +87,10 @@ export const EXPORT_STEPS = {
       android: ["Ouvre votre conv", "Touche ⋮ puis Plus", "Exporter la discussion, sans médias", "Enregistre dans Drive"],
     },
   },
-  /* Textes Instagram relus le 8 octobre (le délai : Instagram prépare le fichier puis prévient par email). */
+  /* L’écran du menu de son compte, où toucher l’étape 2 (ETAPES_INSTAGRAM, relues le 14 décembre 2026) */
   instagram: {
-    menu: { contact: "Espace Comptes", items: ["Mot de passe et sécurité", "Télécharger vos informations", "Préférences publicitaires"], highlight: 1 },
-    steps: {
-      all: [
-        "Ton profil, puis ☰ et Espace Comptes",
-        "Vos informations et autorisations, puis Télécharger vos informations",
-        "Choisis seulement Messages, au format JSON",
-        "Quand Instagram te prévient, choisis le fichier reçu",
-      ],
-      ios: [
-        "Ton profil, puis ☰ et Espace Comptes",
-        "Vos informations et autorisations, puis Télécharger vos informations",
-        "Choisis seulement Messages, au format JSON",
-        "Quand Instagram te prévient, choisis le fichier reçu",
-      ],
-      android: [
-        "Ton profil, puis ☰ et Espace Comptes",
-        "Vos informations et autorisations, puis Télécharger vos informations",
-        "Choisis seulement Messages, au format JSON",
-        "Quand Instagram te prévient, choisis le fichier reçu",
-      ],
-    },
+    menu: { contact: "Espace Comptes", items: ["Mot de passe et sécurité", "Vos informations et autorisations", "Préférences publicitaires"], highlight: 1 },
+    steps: { all: ETAPES_INSTAGRAM, ios: ETAPES_INSTAGRAM, android: ETAPES_INSTAGRAM },
   },
 } as const satisfies Record<ExportApp, unknown>;
 

@@ -278,7 +278,7 @@ test("les soucis du chat, dits par BLUSH : l’export d’une autre conv, un fic
     await plus.click();
     await choisirFichier(page, texteQuiNEstPasUneConv(testInfo), unExport);
     await expect(fil.getByText("j’arrive pas à ouvrir ce fichier")).toBeVisible();
-    await expect(fil.getByText("envoie-moi l’export de votre conv : le .zip WhatsApp, ou le message_1.html d’Instagram")).toBeVisible();
+    await expect(fil.getByText("envoie-moi l’export de votre conv tel quel : le .zip WhatsApp ou Instagram")).toBeVisible();
   });
 
   await test.step("le réseau coupé : « j’ai eu un bug, renvoie-moi ça »", async () => {

@@ -151,7 +151,7 @@ const MESSAGES = {
   chat: {
     ...CHAT_ET_QUESTION,
     capture: ["j’arrive pas à lire tes captures", "renvoie-les en entier, sans les rogner"],
-    fichier: ["j’arrive pas à ouvrir ce fichier", "envoie-moi l’export de votre conv\u00a0: le .zip WhatsApp, ou le message_1.html d’Instagram"],
+    fichier: ["j’arrive pas à ouvrir ce fichier", "envoie-moi l’export de votre conv tel quel\u00a0: le .zip WhatsApp ou Instagram"],
     autre_conv: "c’est pas votre conv ça 👀 envoie-moi l’export de la vôtre",
     rien_de_neuf: "ça, je l’ai déjà 😌 rien de nouveau depuis la dernière fois",
     vocal_bientot: ["les vocaux, ça arrive très vite", "écris-moi en attendant, je te réponds pareil"],
@@ -245,7 +245,7 @@ const AJOUT_FICHE = {
     title: `BLUSH n’arrive pas à lire ${quoi}`,
     detail: quoi === "ta capture" ? "Renvoie-la en entier, sans la rogner." : "Renvoie-les en entier, sans les rogner.",
   }),
-  fichier: () => ({ title: "BLUSH n’arrive pas à ouvrir ce fichier", detail: "Envoie l’export de votre conv\u00a0: le .zip WhatsApp, ou le message_1.html d’Instagram." }),
+  fichier: () => ({ title: "BLUSH n’arrive pas à ouvrir ce fichier", detail: "Envoie l’export de votre conv tel quel\u00a0: le .zip WhatsApp ou Instagram." }),
   autre_conv: (_, prenom) => ({ title: "Ce n’est pas votre conv", detail: `Envoie l’export de ta conv avec ${prenom}.` }),
   trop: () => ({ title: "Beaucoup d’ajouts aujourd’hui", detail: "Réessaie demain." }),
   souffle: () => ({ title: SOUFFLE_TITRE, detail: "Réessaie demain." }),
