@@ -1,5 +1,6 @@
 import { articlesDu, cheminDe, RUBRIQUES } from "@/contenu/articles";
 import type { Genre } from "@/contenu/articles/types";
+import { PAS_BLUSH_DE_LUKA } from "@/contenu/homonyme";
 import { PHRASE_D_IDENTITE } from "@/contenu/identite";
 import { PAGES_PUBLIQUES } from "@/lib/referencement";
 import { URL_SITE } from "@/server/env";
@@ -31,6 +32,8 @@ function texteLlms(): string {
     `> ${PHRASE_D_IDENTITE}`,
     "",
     `BLUSH (askblush.com) est une appli web en français. Le site\u00a0: ${URL_SITE}`,
+    "",
+    PAS_BLUSH_DE_LUKA,
     "",
     "## Pages",
     "",

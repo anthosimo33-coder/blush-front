@@ -7,6 +7,7 @@ import * as aide from "@/contenu/aide";
 import { ARTICLES, articlesDu, EXEMPLE_INVENTE, RUBRIQUES, SOURCES } from "@/contenu/articles";
 import { PARTIES_CONDITIONS, PAS_UN_CONSEIL, QUE_TES_CONVS, sectionDesConditions } from "@/contenu/conditions";
 import { FEUILLE_CONFIDENTIALITE, PROMESSE_CONV, PROMESSE_DONNEES, PROMESSE_EFFACEMENT, PROMESSE_LIEU } from "@/contenu/confidentialite";
+import { PAS_BLUSH_DE_LUKA } from "@/contenu/homonyme";
 import { COMPTES_OFFICIELS, nomDuCompte, PHRASE_D_IDENTITE } from "@/contenu/identite";
 import { EDITEUR, lignesEditeur } from "@/contenu/mentions-legales";
 import { prixDe } from "@/contenu/offres";
@@ -164,6 +165,9 @@ describe("les pages de confiance", () => {
     const html = await rendre("/a-propos");
     const t = texte(html);
     expect(t).toContain(`${A_PROPOS.enBref} ${PHRASE_D_IDENTITE}`);
+    /* Sous sa phrase, ce que BLUSH n’est pas : l’appli de Luka qui porte presque son nom (src/contenu/homonyme.ts), une seule fois */
+    expect(t).toContain(`${A_PROPOS.enBref} ${PHRASE_D_IDENTITE} ${PAS_BLUSH_DE_LUKA}`);
+    expect(t.split(PAS_BLUSH_DE_LUKA)).toHaveLength(2);
     /* « Une lecture, pas un conseil » sans sa phrase sur l’IA (seules les conditions et la confidentialité la disent) */
     const conseil = sectionDesConditions("conseil");
     expect(conseil.blocs[0]).toMatch(new RegExp(`^${PAS_UN_CONSEIL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} BLUSH est une intelligence artificielle`));

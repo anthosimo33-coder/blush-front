@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icons";
 import { articlesDu, RUBRIQUES } from "@/contenu/articles";
 import { PAS_UN_CONSEIL, sectionDesConditions } from "@/contenu/conditions";
 import { FEUILLE_CONFIDENTIALITE, PROMESSE_CONV, PROMESSE_DONNEES, PROMESSE_EFFACEMENT, PROMESSE_LIEU } from "@/contenu/confidentialite";
+import { PAS_BLUSH_DE_LUKA } from "@/contenu/homonyme";
 import { COMPTES_OFFICIELS, nomDuCompte, PHRASE_D_IDENTITE } from "@/contenu/identite";
 import { A_COMPLETER, EDITEUR, lignesEditeur } from "@/contenu/mentions-legales";
 import { A_PROPOS, METHODE, PAGE_AIDE } from "@/contenu/pages-de-confiance";
@@ -102,6 +103,8 @@ export function AProposScreen() {
           <p className="m-0 mt-3 text-[19px] font-extrabold leading-[1.55] tracking-[-0.005em] text-ink [text-wrap:pretty] ordi:mt-4 ordi:text-[22px] ordi:leading-[1.5]">
             {PHRASE_D_IDENTITE}
           </p>
+          {/* Sous sa phrase, jamais devant : ce que BLUSH n’est pas, pour qu’on ne le prenne pas pour l’appli qui porte presque son nom (homonyme.ts) */}
+          <p className="m-0 mt-3 text-[16px] font-bold leading-[1.55] text-soft [text-wrap:pretty] ordi:mt-4 ordi:text-[17px]">{PAS_BLUSH_DE_LUKA}</p>
         </section>
 
         {/* Sur un ordinateur, le sommaire collé à gauche de la lecture ; sur un téléphone, rien de plus à empiler */}
