@@ -63,6 +63,13 @@ export const ANCIENNES_ADRESSES = ["crush-front.vercel.app", "blush-front.vercel
 const SITE = "https://www.askblush.com";
 
 /**
+ * Les fautes de frappe vues dans les visites : /commencdr (le lien d’origine reste introuvable dans nos fichiers) menait à
+ * une page introuvable. Vers la bonne adresse, pour de bon (308), avec ou sans la barre finale ; la requête (?utm_…)
+ * suit, et /commencer garde sa variante de la bêta (src/proxy.ts passe après les redirections).
+ */
+export const FAUTES_DE_FRAPPE = [{ source: "/commencdr{/}?", destination: "/commencer", permanent: true }];
+
+/**
  * La barre finale des pages publiques (« /conditions/ », « /guides/un-guide/ ») : vers la même adresse sans, pour de bon
  * (308), comme Next le faisait seul avant skipTrailingSlashRedirect. Sans quoi chaque page publique répondait à deux
  * adresses. Seulement elles (les pages fixes de src/lib/referencement.ts, les hubs et les articles) : les requêtes de
@@ -98,6 +105,7 @@ const nextConfig: NextConfig = {
         destination: `${SITE}/:chemin`,
         permanent: true,
       })),
+      ...FAUTES_DE_FRAPPE,
       BARRE_FINALE,
     ];
   },

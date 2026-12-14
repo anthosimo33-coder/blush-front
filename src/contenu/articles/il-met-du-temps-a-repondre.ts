@@ -196,5 +196,5 @@ export const IL_MET_DU_TEMPS_A_REPONDRE: Article = {
         "Pour le délai, oui\u00a0: on le compare à son habitude, et on regarde ce qu’il y a dans ses messages. Pour se voir, quand tu écris à une fille, propose toi-même, avec un jour et une heure.",
     },
   ],
-  lies: ["il-ne-repond-plus", "il-voit-mes-messages", "interesse-par-message", "ghosting"],
+  lies: ["il-ne-repond-plus", "il-voit-mes-messages", "interesse-par-message", "ghosting", "analyser-une-conversation-whatsapp", "analyser-une-conversation-instagram"],
 };

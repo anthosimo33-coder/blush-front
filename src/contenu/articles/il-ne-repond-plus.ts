@@ -210,5 +210,5 @@ export const IL_NE_REPOND_PLUS: Article = {
         "Regarder une story ne demande aucun effort, répondre en demande un. Ce n’est pas un message pour toi, et ça ne dit rien de ce qu’il veut\u00a0: ne bâtis rien dessus.",
     },
   ],
-  lies: ["il-met-du-temps-a-repondre", "il-voit-mes-messages", "interesse-par-message", "ghosting"],
+  lies: ["il-met-du-temps-a-repondre", "il-voit-mes-messages", "interesse-par-message", "ghosting", "breadcrumbing", "analyser-une-conversation-whatsapp"],
 };

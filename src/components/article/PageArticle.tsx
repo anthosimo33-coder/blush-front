@@ -29,12 +29,12 @@ import { Compose, ROSE_VIF, TitreEnDeuxTemps } from "./titre";
  * Les mêmes écrans servent aux aperçus de l’équipe (/apercu/guide, /apercu/lexique), sur des articles d’exemple.
  */
 
-/** La ligne qui décrit « Pour aller plus loin », d’après ce qu’on y trouve : des guides, des mots du lexique, ou les deux. */
+/** La ligne qui décrit « Pour aller plus loin », d’après ce qu’on y trouve : des guides, des mots du lexique, ou les deux. Un mot lié n’est pas toujours dans la page : il en est voisin. */
 function sousDesLies(lies: readonly Article[]): string {
   const guides = lies.filter((a) => a.genre === "guide").length;
   if (guides === lies.length) return `${guides > 1 ? "D’autres guides" : "Un autre guide"} sur ce qui se passe dans une conv.`;
-  if (!guides) return "Les mots de cette page, définis en une phrase.";
-  return "D’autres guides, et les mots de cette page définis en une phrase.";
+  if (!guides) return "Des mots voisins, définis en une phrase.";
+  return "D’autres guides, et des mots voisins définis en une phrase.";
 }
 
 /** La page d’un article. `lies` : ses articles liés, déjà retrouvés dans le registre (liesDe, src/contenu/articles). */
