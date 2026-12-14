@@ -219,5 +219,5 @@ export const IL_VOIT_MES_MESSAGES: Article = {
         "Le temps qu’il met d’habitude à répondre, et un peu plus. S’il répond en général le soir, attends le lendemain\u00a0; s’il met deux jours, attends-en trois. Puis une seule relance, courte\u00a0: une question ou une perche. Si elle reste en vu, n’écris plus.",
     },
   ],
-  lies: ["il-ne-repond-plus", "il-met-du-temps-a-repondre", "interesse-par-message", "ghosting"],
+  lies: ["il-ne-repond-plus", "il-met-du-temps-a-repondre", "interesse-par-message", "ghosting", "analyser-une-conversation-instagram"],
 };
