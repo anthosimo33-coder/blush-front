@@ -12,9 +12,9 @@ export const ANALYSER_UNE_CONVERSATION_WHATSAPP: Article = {
   description: "L’export ou des captures d’écran\u00a0: comment analyser une conversation WhatsApp, exporter une discussion sur iPhone ou Android, et ce que BLUSH en lit.",
   motCle: "analyser conversation whatsapp",
   zone: "verte",
-  publieLe: "2026-12-18",
-  misAJourLe: "2026-12-18",
-  changements: [{ le: "2026-12-18", quoi: "Publication" }],
+  publieLe: "2026-12-14",
+  misAJourLe: "2026-12-14",
+  changements: [{ le: "2026-12-14", quoi: "Publication" }],
   valideLe: "2026-12-14",
   sources: [
     {
