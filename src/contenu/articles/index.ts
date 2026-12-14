@@ -1,3 +1,4 @@
+import { ANALYSER_UNE_CONVERSATION_INSTAGRAM } from "./analyser-une-conversation-instagram";
 import { BREADCRUMBING } from "./breadcrumbing";
 import { GHOSTING } from "./ghosting";
 import { IL_MET_DU_TEMPS_A_REPONDRE } from "./il-met-du-temps-a-repondre";
@@ -21,7 +22,16 @@ import type { Article, Genre } from "./types";
  */
 
 /** Les articles publiés. */
-export const ARTICLES: readonly Article[] = [IL_NE_REPOND_PLUS, IL_MET_DU_TEMPS_A_REPONDRE, INTERESSE_PAR_MESSAGE, IL_VOIT_MES_MESSAGES, GHOSTING, BREADCRUMBING, LOVE_BOMBING];
+export const ARTICLES: readonly Article[] = [
+  IL_NE_REPOND_PLUS,
+  IL_MET_DU_TEMPS_A_REPONDRE,
+  INTERESSE_PAR_MESSAGE,
+  IL_VOIT_MES_MESSAGES,
+  GHOSTING,
+  BREADCRUMBING,
+  LOVE_BOMBING,
+  ANALYSER_UNE_CONVERSATION_INSTAGRAM,
+];
 
 /** Combien de sources datées cite un article (charte, règle 15) : les garde-fous l’exigent (tests/aide/articles.ts), /methode le dit. */
 export const SOURCES = { min: 2, max: 5 } as const;
