@@ -228,5 +228,5 @@ export const ANALYSER_UNE_CONVERSATION_INSTAGRAM: Article = {
         "Oui\u00a0: sur la période choisie, il contient toute la conv, ses messages comme les tiens. Ne le partage pas et ne le publie pas, et efface-le une fois ta conv importée. Sur BLUSH, seule la conv que tu choisis part, et l’autre personne n’est jamais contactée.",
     },
   ],
-  lies: ["il-voit-mes-messages", "il-met-du-temps-a-repondre", "il-ne-repond-plus", "breadcrumbing"],
+  lies: ["il-voit-mes-messages", "il-met-du-temps-a-repondre", "il-ne-repond-plus", "breadcrumbing", "analyser-une-conversation-whatsapp"],
 };
