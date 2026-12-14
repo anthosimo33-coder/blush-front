@@ -1,5 +1,6 @@
 import { cheminDe, RUBRIQUES } from "@/contenu/articles";
 import type { Article, Genre, Personne } from "@/contenu/articles/types";
+import { PAS_BLUSH_DE_LUKA_COURT } from "@/contenu/homonyme";
 import { COMPTES_OFFICIELS, PHRASE_D_IDENTITE } from "@/contenu/identite";
 import { EDITEUR } from "@/contenu/mentions-legales";
 
@@ -75,6 +76,8 @@ export function donneesDuSite(site: string, prix: string) {
         applicationCategory: "LifestyleApplication",
         operatingSystem: "Web, iOS, Android",
         description: PHRASE_D_IDENTITE,
+        /* Ce qu’elle n’est pas : l’appli qui porte presque son nom (src/contenu/homonyme.ts) */
+        disambiguatingDescription: PAS_BLUSH_DE_LUKA_COURT,
         publisher: { "@id": idEditeur(site) },
         offers: { "@type": "Offer", price: prix, priceCurrency: "EUR" },
       },

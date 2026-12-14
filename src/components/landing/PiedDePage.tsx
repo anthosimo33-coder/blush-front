@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { NBSP } from "@/lib/format";
+import { PAS_BLUSH_DE_LUKA_COURT } from "@/contenu/homonyme";
 import { NOTE_DES_AVIS } from "@/contenu/paiement";
 import { LogoIlot } from "@/components/shell/LogoIlot";
 import { PAGES_DE_CONFIANCE } from "@/components/juridique/confiance";
@@ -197,6 +198,10 @@ export function PiedDePage({ retour }: { retour: Retour }) {
             </nav>
           </div>
         </div>
+        {/* Une ligne sous les liens : ce que BLUSH n’est pas, pour qu’on ne le prenne pas pour l’appli qui porte presque son nom (homonyme.ts) */}
+        <p className="relative z-[3] m-0 mx-[calc(22*var(--m))] mt-2 text-legende font-bold leading-[1.5] text-white [text-wrap:pretty] lg:mx-[calc(64*var(--u))] lg:mt-3 lg:text-right">
+          {PAS_BLUSH_DE_LUKA_COURT}
+        </p>
         <p
           aria-hidden="true"
           className="pointer-events-none m-0 mb-[-0.111em] mt-[calc(28*var(--m))] select-none whitespace-nowrap text-center text-[length:calc(150*var(--m))] font-black leading-[0.72] tracking-[-0.05em] lg:mt-[calc(65*var(--u))] lg:text-[length:calc(500*var(--u))]"
