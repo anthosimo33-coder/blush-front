@@ -77,7 +77,7 @@ export const FAUTES_DE_FRAPPE = [{ source: "/commencdr{/}?", destination: "/comm
  * leur (src/proxy.ts). tests/unit/referencement.test.ts vérifie que chaque page publique y passe, et rien d’autre.
  */
 export const BARRE_FINALE = {
-  source: "/:chemin((?:confidentialite|conditions|mentions-legales|a-propos|methode|aide|guides|lexique)(?:/[a-z0-9-]+)?)/",
+  source: "/:chemin((?:conversation-entiere|confidentialite|conditions|mentions-legales|a-propos|methode|aide|guides|lexique)(?:/[a-z0-9-]+)?)/",
   destination: "/:chemin",
   permanent: true,
 };

@@ -30,8 +30,8 @@ afterEach(() => vi.unstubAllEnvs());
 /** Le Disallow de robots.txt qui couvre ce chemin, lu comme les moteurs le lisent (un début de chemin), s’il y en a un. */
 const disallowDe = (chemin: string) => CHEMINS_PRIVES.find((prive) => chemin.startsWith(prive));
 
-/** Les pages fixes, dans l’ordre du plan du site : la landing, les pages légales, puis les pages de confiance. */
-const FIXES = ["/", "/confidentialite", "/conditions", "/mentions-legales", "/a-propos", "/methode", "/aide"];
+/** Les pages fixes, dans l’ordre du plan du site : la landing, la page de l’export, les pages légales, puis les pages de confiance. */
+const FIXES = ["/", "/conversation-entiere", "/confidentialite", "/conditions", "/mentions-legales", "/a-propos", "/methode", "/aide"];
 
 /** Le fichier de la clé IndexNow (public/<clé>.txt) : 32 caractères hexadécimaux. */
 const FICHIERS_INDEXNOW = readdirSync("public").filter((f) => /^[0-9a-f]{32}\.txt$/.test(f));

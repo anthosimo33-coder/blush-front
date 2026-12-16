@@ -3,13 +3,16 @@ import type { Article, Genre, Personne } from "@/contenu/articles/types";
 import { PAS_BLUSH_DE_LUKA_COURT } from "@/contenu/homonyme";
 import { COMPTES_OFFICIELS, PHRASE_D_IDENTITE } from "@/contenu/identite";
 import { EDITEUR } from "@/contenu/mentions-legales";
+import type { QuestionFrequente } from "@/contenu/questions-frequentes";
 
 /*
  * Ce que les moteurs comprennent de BLUSH et de ses pages publiques : des données structurées schema.org, en JSON-LD,
  * rien d’affiché. Un graphe par page, dont les nœuds se citent par leur @id (l’éditeur, le site, la page). `site` :
  * l’adresse du site (URL_SITE, src/server/env.ts), que la page passe (ce module est aussi lu hors du serveur).
- * Ni FAQPage (Google ne montre plus ce résultat depuis le 7 mai 2026 : la FAQ des articles reste en texte), ni
- * aggregateRating (la note des avis, tant que la page ne dit pas comment ils ont été recueillis).
+ * FAQPage seulement sur la landing et /conversation-entiere (16 décembre 2026) : Google ne montre plus ce résultat
+ * depuis le 7 mai 2026, mais les assistants lisent ces questions, et les sites qu’ils recommandaient à la place de BLUSH
+ * les avaient tous (relevé de l’équipe, 16 décembre 2026) ; la FAQ des articles reste en texte. Pas
+ * d’aggregateRating (la note des avis, tant que la page ne dit pas comment ils ont été recueillis).
  */
 
 /** L’@id de l’éditeur (l’Organization) : le même sur toutes les pages. */
@@ -58,11 +61,20 @@ const filDAriane = (id: string, etapes: readonly { nom: string; url: string }[])
   itemListElement: etapes.map(({ nom, url }, k) => ({ "@type": "ListItem", position: k + 1, name: nom, item: url })),
 });
 
+/** Les questions d’une page, telles qu’elle les affiche (src/components/landing/Questions.tsx) : chacune et sa réponse. */
+const questionsDeLaPage = (id: string, questions: readonly QuestionFrequente[]) => ({
+  "@type": "FAQPage",
+  "@id": id,
+  inLanguage: "fr",
+  mainEntity: questions.map(({ q, r }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })),
+});
+
 /**
- * Les données de la landing : l’éditeur, le site, et l’appli web, décrite par la phrase de BLUSH (src/contenu/identite.ts)
- * avec son prix de départ (`prix`, celui du rapport en euros, lu dans le catalogue par la page).
+ * Les données de la landing : l’éditeur, le site, l’appli web, décrite par la phrase de BLUSH (src/contenu/identite.ts)
+ * avec son prix de départ (`prix`, celui du rapport en euros, lu dans le catalogue par la page), et ses questions
+ * (`questions`, celles qu’elle affiche en bas ; aucune : pas de FAQPage).
  */
-export function donneesDuSite(site: string, prix: string) {
+export function donneesDuSite(site: string, prix: string, questions: readonly QuestionFrequente[] = []) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -81,6 +93,41 @@ export function donneesDuSite(site: string, prix: string) {
         publisher: { "@id": idEditeur(site) },
         offers: { "@type": "Offer", price: prix, priceCurrency: "EUR" },
       },
+      ...(questions.length ? [questionsDeLaPage(`${site}/#questions`, questions)] : []),
+    ],
+  };
+}
+
+/**
+ * Les données d’une page produit (/conversation-entiere) : la page, qui parle de l’appli BLUSH, dans le site, avec sa
+ * description, ses questions (FAQPage, celles qu’elle affiche) et son fil d’Ariane (la landing, puis elle).
+ */
+export function donneesDUnePageProduit(
+  { chemin, nom, description, questions }: { chemin: `/${string}`; nom: string; description: string; questions: readonly QuestionFrequente[] },
+  site: string,
+) {
+  const url = `${site}${chemin}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      editeur(site),
+      leSite(site),
+      {
+        "@type": "WebPage",
+        "@id": url,
+        url,
+        name: nom,
+        description,
+        inLanguage: "fr",
+        isPartOf: { "@id": idSite(site) },
+        about: { "@type": "WebApplication", name: "BLUSH", url: site, description: PHRASE_D_IDENTITE },
+        breadcrumb: { "@id": `${url}#fil` },
+      },
+      questionsDeLaPage(`${url}#questions`, questions),
+      filDAriane(`${url}#fil`, [
+        { nom: "BLUSH", url: site },
+        { nom, url },
+      ]),
     ],
   };
 }
