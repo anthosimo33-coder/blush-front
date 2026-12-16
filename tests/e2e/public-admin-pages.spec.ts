@@ -362,9 +362,18 @@ test("les moteurs de recherche : chaque page publique s’indexe (canonique, ape
     await expect(page.locator('meta[property="og:type"]'), chemin).toHaveAttribute("content", /^(website|article)$/);
     expect(plan, chemin).toMatch(new RegExp(`<loc>https?://[^/<]+${chemin === "/" ? "" : chemin}</loc>\\s*<lastmod>${misAJourLe}`));
   }
-  await page.goto("/");
-  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}") as { "@graph"?: { "@type": string }[] };
-  expect(ld["@graph"]?.map((n) => n["@type"])).toEqual(["Organization", "WebSite", "WebApplication"]);
+  /* Les données structurées : la landing et la page de l’export donnent aussi leurs questions (FAQPage, src/lib/donnees-structurees.tsx) */
+  for (const [chemin, types] of [
+    ["/", ["Organization", "WebSite", "WebApplication", "FAQPage"]],
+    ["/conversation-entiere", ["Organization", "WebSite", "WebPage", "FAQPage", "BreadcrumbList"]],
+  ] as const) {
+    await page.goto(chemin);
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}") as { "@graph"?: { "@type": string }[] };
+    expect(
+      ld["@graph"]?.map((n) => n["@type"]),
+      chemin,
+    ).toEqual(types);
+  }
   /* Une rubrique sans article n’existe pas : la page introuvable, hors du plan du site */
   for (const [genre, hub] of [
     ["guide", "/guides"],
