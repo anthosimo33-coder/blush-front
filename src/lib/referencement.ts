@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ARTICLES, articlesDu, cheminDe, RUBRIQUES } from "@/contenu/articles";
 import type { Article, Genre, Jour } from "@/contenu/articles/types";
 import { CONDITIONS } from "@/contenu/conditions";
+import { CONV_ENTIERE, CONV_ENTIERE_MISE_A_JOUR } from "@/contenu/conversation-entiere";
 import { CONFIDENTIALITE_MISE_A_JOUR } from "@/contenu/confidentialite";
 import { MENTIONS } from "@/contenu/mentions-legales";
 import { A_PROPOS, METHODE, PAGE_AIDE } from "@/contenu/pages-de-confiance";
@@ -19,7 +20,7 @@ import { A_PROPOS, METHODE, PAGE_AIDE } from "@/contenu/pages-de-confiance";
  * du site donne aux moteurs. À changer avec un texte de la landing changé (une phrase, un avis, une question), jamais
  * pour un style ou un bouton déplacé : une date qui bouge sans raison, les moteurs cessent de la croire.
  */
-const LANDING_MISE_A_JOUR: Jour = "2026-12-12";
+const LANDING_MISE_A_JOUR: Jour = "2026-12-16";
 
 /**
  * Les pages fixes à indexer : leur chemin, leur nom (/llms.txt), leur poids dans le plan du site, et le jour de leur
@@ -27,6 +28,8 @@ const LANDING_MISE_A_JOUR: Jour = "2026-12-12";
  */
 export const PAGES_PUBLIQUES = [
   { chemin: "/", nom: "Accueil", priorite: 1, misAJourLe: LANDING_MISE_A_JOUR },
+  /* La page de l’export (src/contenu/conversation-entiere.ts), une page produit : juste après la landing */
+  { chemin: "/conversation-entiere", nom: CONV_ENTIERE.titreMoteurs, priorite: 0.8, misAJourLe: CONV_ENTIERE_MISE_A_JOUR },
   { chemin: "/confidentialite", nom: "Confidentialité", priorite: 0.5, misAJourLe: CONFIDENTIALITE_MISE_A_JOUR },
   { chemin: "/conditions", nom: "Conditions d’utilisation et de vente", priorite: 0.3, misAJourLe: CONDITIONS.misAJourLe },
   { chemin: "/mentions-legales", nom: "Mentions légales", priorite: 0.2, misAJourLe: MENTIONS.misAJourLe },

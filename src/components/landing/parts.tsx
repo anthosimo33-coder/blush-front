@@ -72,7 +72,8 @@ function NoteDesAvis() {
   );
 }
 
-function SectionHead({ id, kicker, title, sub, align = "center" }: { id: string; kicker?: string; title: ReactNode; sub?: ReactNode; align?: "center" | "start" }) {
+/** Le titre d’une section de la landing : son surtitre, son titre (le h2, `id` pour aria-labelledby) et sa phrase. */
+export function SectionHead({ id, kicker, title, sub, align = "center" }: { id: string; kicker?: string; title: ReactNode; sub?: ReactNode; align?: "center" | "start" }) {
   /* Aligné à gauche = section à deux colonnes : le titre descend d’un cran pour tenir sur deux lignes */
   return (
     <div data-reveal="" className={cn("flex flex-col items-center gap-3 text-center", align === "start" && "lg:items-start lg:text-left")}>

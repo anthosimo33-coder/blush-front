@@ -21,6 +21,8 @@ async function metadonneesDe(chemin: string): Promise<Metadata> {
   switch (chemin) {
     case "/":
       return (await import("@/app/page")).metadata;
+    case "/conversation-entiere":
+      return (await import("@/app/conversation-entiere/page")).metadata;
     case "/confidentialite":
       return (await import("@/app/confidentialite/page")).metadata;
     case "/conditions":
