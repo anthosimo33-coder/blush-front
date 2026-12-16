@@ -89,6 +89,7 @@ import { LIMITES, plafondsDesMails } from "@/server/limites";
 import { fournisseurFactice } from "@/server/ia/factice";
 import { etatDesTaches } from "@/server/taches";
 import { suiteSure } from "@/lib/suite";
+import { noterSigne } from "@/server/visites";
 import { lotVideo, memoire } from "./aide/fabriques";
 import { convDeTest } from "./aide/fichiers";
 import { accordDeTest, compteDeTest, convRattachee, facticePourChaqueTest } from "./aide/fixtures";
@@ -856,6 +857,37 @@ describe("la connexion : des codes liés au navigateur et bornés", () => {
     await demander(e);
     expect(codesEcrits(e)).toHaveLength(1);
     expect(await compteDeLimite("code:mails")).toBe(avant + 1);
+  });
+
+  it("la connexion par code retient la visite d’une pub, même pour un compte d’avant le suivi, sans lui donner de source", async () => {
+    const e = email("visite-pub");
+    const ipDuTest = ipFixe(13);
+    /* Un compte d’avant le suivi : né il y a un mois, sans source */
+    await demander(e, ipDuTest);
+    expect((await verifier(e, codesEcrits(e).at(-1)!, ipDuTest)).corps).toMatchObject({ ok: true });
+    await lancerApres();
+    const compte = () => db().select().from(schema.users).where(eq(schema.users.email, e));
+    await db()
+      .update(schema.users)
+      .set({ createdAt: new Date(Date.now() - 30 * 86400e3), source: null, arrivee: null, derniereVisite: null })
+      .where(eq(schema.users.email, e));
+    /* Il revient d’une pub Facebook, puis se reconnecte par code depuis la même connexion */
+    const campagne = `Campagne ${randomUUID()}`;
+    const contenu = `Pub ${randomUUID()}`;
+    await noterSigne(requete("/api/presence", { method: "POST", headers: { "x-forwarded-for": ipDuTest } }), {
+      onglet: randomUUID(),
+      etape: "accueil",
+      premier: true,
+      utm: "facebook",
+      campagne,
+      contenu,
+    });
+    autreNavigateur();
+    await demander(e, ipDuTest);
+    expect((await verifier(e, codesEcrits(e).at(-1)!, ipDuTest)).corps).toMatchObject({ ok: true });
+    await lancerApres();
+    const [u] = await compte();
+    expect(u).toMatchObject({ source: null, arrivee: null, derniereVisite: { source: "facebook", campagne, contenu, le: expect.any(String) } });
   });
 });
 

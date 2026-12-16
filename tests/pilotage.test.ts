@@ -13,7 +13,8 @@ import { CLES_DES_MAILS } from "@/server/sequences";
 import { statsAdmin, type Genres } from "@/server/stats";
 import { attendreLePaiement } from "@/server/taches";
 import { aujourdhuiParis } from "@/server/temps";
-import { noterAchatAuFil, noterAuFil, noterJalon, noterLaSourceDuCompte, noterSigne, visiteDeLaConnexion } from "@/server/visites";
+import { noterAchatAuFil, noterAuFil, noterJalon, noterLaVisiteDuCompte, noterSigne, visiteDeLaCommande, visiteDeLaConnexion } from "@/server/visites";
+import { NOM_UTM_MAX } from "@/lib/limites";
 import { CLES_DES_APPLIS, JALONS_PAR_APPLI, type AppKind, type JalonParAppli, type OffreId } from "@/types";
 import { accordDeTest, compteDeTest, convPrete, convRattachee, ligneEnBase } from "./aide/fixtures";
 
@@ -25,6 +26,7 @@ import { accordDeTest, compteDeTest, convPrete, convRattachee, ligneEnBase } fro
 
 const TIKTOK = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 musical_ly_36.5.0 BytedanceWebview/d8a21c6";
 const SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
+const FACEBOOK = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 [FBAN/FBIOS;FBAV/490.0.0.40.107;FBLC/fr_FR]";
 /* Une adresse IP à ce test, jamais vue par un lancement d’avant */
 const ipNeuve = () => `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
 /*
@@ -171,11 +173,11 @@ describe("la source d’un compte et le fil du direct", () => {
     expect(await visiteDeLaConnexion(requete(ip, SAFARI))).toEqual({ source: "instagram", arrivee: null });
     expect(await visiteDeLaConnexion(requete(ipNeuve(), SAFARI))).toBeNull();
     const u = await compteDeTest("pilotage-source");
-    await noterLaSourceDuCompte(requete(ip, SAFARI), u.id);
+    await noterLaVisiteDuCompte(requete(ip, SAFARI), u.id, { neuf: true });
     /* Une deuxième visite, d’ailleurs, ne change pas la source déjà notée */
     const autre = ipNeuve();
     await noterSigne(requete(autre, SAFARI), { onglet: randomUUID(), etape: "accueil", premier: true, utm: "tiktok" });
-    await noterLaSourceDuCompte(requete(autre, SAFARI), u.id);
+    await noterLaVisiteDuCompte(requete(autre, SAFARI), u.id, { neuf: true });
     const [l] = await db().select({ source: schema.users.source }).from(schema.users).where(eq(schema.users.id, u.id));
     expect(l!.source).toBe("instagram");
   });
@@ -207,7 +209,7 @@ describe("le pilotage (/admin)", () => {
     const ip = ipNeuve();
     await noterSigne(requete(ip, SAFARI), { onglet: randomUUID(), etape: "accueil", premier: true, utm: "snapchat" });
     const u = await compteDeTest("pilotage-argent");
-    await noterLaSourceDuCompte(requete(ip, SAFARI), u.id);
+    await noterLaVisiteDuCompte(requete(ip, SAFARI), u.id, { neuf: true });
     const conv = await convRattachee(u, "01-a-deux-doigts.txt");
     /* Une seconde conv importée, sa lecture lancée : elle attend son paiement, sans verdict, mais elle a vu le paywall */
     const auPaywall = await convRattachee(u, "01-a-deux-doigts.txt");
@@ -298,7 +300,7 @@ describe("la page d’arrivée et les nouvelles sources", () => {
     await noterSigne(requete(ip, SAFARI), { onglet: randomUUID(), etape: "guides", premier: true, arrivee: `${chemin}?utm_source=x` });
     await noterSigne(requete(ipNeuve(), SAFARI), { onglet: randomUUID(), etape: "accueil", premier: true, arrivee: "/" });
     const u = await compteDeTest("pilotage-arrivee");
-    await noterLaSourceDuCompte(requete(ip, SAFARI), u.id);
+    await noterLaVisiteDuCompte(requete(ip, SAFARI), u.id, { neuf: true });
     const [l] = await db().select({ source: schema.users.source, arrivee: schema.users.arrivee }).from(schema.users).where(eq(schema.users.id, u.id));
     expect(l).toEqual({ source: "direct", arrivee: chemin });
     await db().insert(schema.achats).values({ userId: u.id, offre: "rapport", centimes: 990, bulles: 0, fournisseur: "factice", statut: "paye", payeLe: new Date() });
@@ -344,7 +346,7 @@ describe("la page d’arrivée et les nouvelles sources", () => {
     const ip = ipNeuve();
     await noterSigne(requete(ip, SAFARI), { onglet: randomUUID(), etape: "guides", premier: true, arrivee: vendu });
     const u = await compteDeTest("pilotage-arrivee-vendue");
-    await noterLaSourceDuCompte(requete(ip, SAFARI), u.id);
+    await noterLaVisiteDuCompte(requete(ip, SAFARI), u.id, { neuf: true });
     await db().insert(schema.achats).values({ userId: u.id, offre: "rapport", centimes: 990, bulles: 0, fournisseur: "factice", statut: "paye", payeLe: new Date() });
     const guides = (await statsAdmin(7)).pilotage.arrivees.find((a) => a.groupe === "guides")!;
 
@@ -354,6 +356,142 @@ describe("la page d’arrivée et les nouvelles sources", () => {
     expect(rang).toBeGreaterThanOrEqual(10);
     /* Après les dix plus vues, ne restent que celles qui ont vendu */
     expect(guides.chemins.slice(10).filter((c) => c.acheteurs === 0)).toEqual([]);
+  });
+});
+
+describe("les pubs Meta : de la visite à l’achat (/admin)", () => {
+  /* Des noms de campagne et de pub à ce test, jamais vus par un lancement d’avant (inventés) */
+  const nomsNeufs = () => {
+    const m = randomUUID().slice(0, 8);
+    return { campagne: `Test ABO – Achat ${m}`, contenu: `Le message vu – Sans filtre ${m}` };
+  };
+  const signe = (ip: string, agent: string, corps: Record<string, unknown>) =>
+    postPresence(
+      requete(
+        ip,
+        agent,
+        {},
+        { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ onglet: randomUUID(), premier: true, etape: "accueil", ...corps }) },
+      ),
+    );
+  const derniereVisite = async (userId: string) => (await db().select({ v: schema.users.derniereVisite }).from(schema.users).where(eq(schema.users.id, userId)))[0]!.v;
+
+  it("la visite garde le nom de la campagne et de la pub de son premier signe, renettoyés par le serveur ; un nom trop long est refusé", async () => {
+    const ip = ipNeuve();
+    const { campagne, contenu } = nomsNeufs();
+    /* Des espaces en trop, un caractère invisible, un retour à la ligne : le navigateur peut mentir */
+    expect((await signe(ip, FACEBOOK, { utm: "facebook", campagne: ` ${campagne}\u200b\n`, contenu: contenu.replace(" – ", "  –\t") })).status).toBe(200);
+    /* Un deuxième onglet de la même connexion, par une autre pub : la visite du jour garde la première */
+    await noterSigne(requete(ip, FACEBOOK), { onglet: randomUUID(), etape: "accueil", premier: true, utm: "facebook", campagne: "Une autre", contenu: "Une autre" });
+    const v = schema.visites;
+    expect(await db().select({ source: v.source, campagne: v.campagne, contenu: v.contenu }).from(v).where(eq(v.campagne, campagne))).toEqual([
+      { source: "facebook", campagne, contenu },
+    ]);
+    /* Sans ces noms (une visite d’avant, un lien qui n’est pas une pub), ou vides : rien */
+    const sans = ipNeuve();
+    await noterSigne(requete(sans, SAFARI), { onglet: randomUUID(), etape: "accueil", premier: true, utm: "tiktok", campagne: " \u200b " });
+    expect(await visiteDeLaConnexion(requete(sans, SAFARI))).toEqual({ source: "tiktok", arrivee: null });
+    expect((await signe(ipNeuve(), SAFARI, { utm: "facebook", contenu: "x".repeat(NOM_UTM_MAX + 1) })).status).toBe(422);
+  });
+
+  it("un compte d’avant le suivi revenu par une pub : sa connexion par code retient la visite sans lui donner de source, et sa commande la reprend, même d’une autre connexion, sept jours au plus", async () => {
+    const ip = ipNeuve();
+    const noms = nomsNeufs();
+    await noterSigne(requete(ip, FACEBOOK), { onglet: randomUUID(), etape: "accueil", premier: true, utm: "facebook", ...noms });
+    const u = await compteDeTest("pubs-ancien");
+    await noterLaVisiteDuCompte(requete(ip, FACEBOOK), u.id, { neuf: false });
+    const [l] = await db().select({ source: schema.users.source }).from(schema.users).where(eq(schema.users.id, u.id));
+    expect(l!.source).toBeNull();
+    expect(await derniereVisite(u.id)).toEqual({ source: "facebook", ...noms, le: expect.any(String) });
+    /* Commandé depuis une connexion sans visite (un autre réseau) : la visite retenue */
+    expect(await visiteDeLaCommande(requete(ipNeuve(), SAFARI), u.id)).toEqual({ source: "facebook", ...noms, le: expect.any(Date) });
+    /* Une visite directe ne la remplace pas ; une visite d’un autre canal, plus récente, si, et le compte la retient à son tour */
+    const directe = ipNeuve();
+    await noterSigne(requete(directe, SAFARI), { onglet: randomUUID(), etape: "accueil", premier: true });
+    expect(await visiteDeLaCommande(requete(directe, SAFARI), u.id)).toMatchObject({ source: "facebook", ...noms });
+    const tiktok = ipNeuve();
+    await noterSigne(requete(tiktok, TIKTOK), { onglet: randomUUID(), etape: "accueil", premier: true });
+    expect(await visiteDeLaCommande(requete(tiktok, TIKTOK), u.id)).toMatchObject({ source: "tiktok", campagne: null, contenu: null });
+    expect(await derniereVisite(u.id)).toMatchObject({ source: "tiktok", campagne: null, contenu: null });
+    /* Une visite plus ancienne que celle retenue (deux appareils qui se croisent) ne la remplace pas */
+    const plusTard = { source: "instagram" as const, campagne: null, contenu: null, le: new Date(Date.now() + 3600e3).toISOString() };
+    await db().update(schema.users).set({ derniereVisite: plusTard }).where(eq(schema.users.id, u.id));
+    await noterLaVisiteDuCompte(requete(ip, FACEBOOK), u.id, { neuf: false });
+    expect(await derniereVisite(u.id)).toEqual(plusTard);
+    /* Au-delà de 7 jours, la visite retenue n’amène plus rien : la visite directe de la connexion, sinon aucune */
+    const vieille = { source: "facebook" as const, ...noms, le: new Date(Date.now() - 8 * 86400e3).toISOString() };
+    await db().update(schema.users).set({ derniereVisite: vieille }).where(eq(schema.users.id, u.id));
+    expect(await visiteDeLaCommande(requete(directe, SAFARI), u.id)).toMatchObject({ source: "direct", campagne: null, contenu: null });
+    expect(await visiteDeLaCommande(requete(ipNeuve(), SAFARI), u.id)).toBeNull();
+  });
+
+  it("le pilotage range visiteurs, imports, paywall, acheteurs et payé sous la campagne et la pub de la visite ; un acheteur de deux pubs compte une fois dans sa campagne", async () => {
+    const lire = async () => (await statsAdmin(1)).pilotage.pubs;
+    const avant = await lire();
+    const { campagne, contenu: pubA } = nomsNeufs();
+    const pubB = `${pubA} bis`;
+    /* Deux visites par la pub A (l’une importe et voit le paywall), une par la pub B (qui importe), une de Facebook sans nom */
+    const ipA = ipNeuve();
+    await noterSigne(requete(ipA, FACEBOOK), { onglet: randomUUID(), etape: "accueil", premier: true, utm: "facebook", campagne, contenu: pubA });
+    for (const jalon of ["importee", "paywall"] as const) await noterJalon(requete(ipA, FACEBOOK), jalon);
+    await noterSigne(requete(ipNeuve(), FACEBOOK), { onglet: randomUUID(), etape: "accueil", premier: true, utm: "facebook", campagne, contenu: pubA });
+    const ipB = ipNeuve();
+    await noterSigne(requete(ipB, FACEBOOK), { onglet: randomUUID(), etape: "accueil", premier: true, utm: "facebook", campagne, contenu: pubB });
+    await noterJalon(requete(ipB, FACEBOOK), "importee");
+    await noterSigne(requete(ipNeuve(), FACEBOOK), { onglet: randomUUID(), etape: "accueil", premier: true });
+    /* Un compte d’avant le suivi (sans source) paie par la pub A puis par la pub B ; un compte venu de Facebook, par la pub A */
+    const ancien = await compteDeTest("pubs-deux-pubs");
+    const venu = await compteDeTest("pubs-venu");
+    await db().update(schema.users).set({ source: "facebook" }).where(eq(schema.users.id, venu.id));
+    const achat = (userId: string, contenu: string, centimes: number, plus: Partial<typeof schema.achats.$inferInsert> = {}) =>
+      db()
+        .insert(schema.achats)
+        .values({
+          userId,
+          offre: "rapport",
+          centimes,
+          bulles: 0,
+          fournisseur: "factice",
+          statut: "paye",
+          payeLe: new Date(),
+          visiteSource: "facebook",
+          visiteCampagne: campagne,
+          visiteContenu: contenu,
+          visiteLe: new Date(),
+          ...plus,
+        });
+    await achat(ancien.id, pubA, 1190);
+    await achat(ancien.id, pubB, 690);
+    await achat(venu.id, pubA, 1190);
+    /* Pas comptés : un achat jamais payé, et un achat de l’équipe */
+    await achat(venu.id, pubA, 1190, { statut: "en_attente", payeLe: null });
+    await achat(venu.id, pubA, 1190, { population: "equipe" });
+    const apres = await lire();
+
+    expect(apres.campagnes.find((c) => c.campagne === campagne)).toEqual({
+      campagne,
+      visiteurs: 3,
+      importent: 2,
+      paywall: 1,
+      acheteurs: 2,
+      centimes: 1190 + 690 + 1190,
+      pubs: [
+        { pub: pubA, visiteurs: 2, importent: 1, paywall: 1, acheteurs: 2, centimes: 2380 },
+        { pub: pubB, visiteurs: 1, importent: 1, paywall: 0, acheteurs: 1, centimes: 690 },
+      ],
+    });
+    const sansNom = (p: typeof avant) => p.campagnes.find((c) => c.campagne === null)?.visiteurs ?? 0;
+    expect(sansNom(apres) - sansNom(avant)).toBe(1);
+    /* Les visites sans nom viennent après les campagnes nommées */
+    expect(apres.campagnes.at(-1)!.campagne).toBeNull();
+    const d = (f: (p: typeof avant) => number) => f(apres) - f(avant);
+    expect({ visiteurs: d((p) => p.total.visiteurs), acheteurs: d((p) => p.total.acheteurs), centimes: d((p) => p.total.centimes) }).toEqual({
+      visiteurs: 4,
+      acheteurs: 2,
+      centimes: 1190 + 690 + 1190,
+    });
+    /* Le compte d’avant le suivi : ce que « D’où ils viennent » ne donne pas à Facebook */
+    expect(d((p) => p.total.ailleurs)).toBe(1);
   });
 });
 
@@ -396,6 +534,24 @@ describe("la purge garde peu", () => {
         .from(schema.selsDesVisites)
         .where(and(eq(schema.selsDesVisites.jour, aujourdhuiParis().iso), gte(schema.selsDesVisites.jour, "2001-01-02"))),
     ).toHaveLength(1);
+  });
+
+  it("la dernière visite retenue d’un compte, sept jours : au-delà, elle n’amène plus d’achat", async () => {
+    const vieux = await compteDeTest("purge-visite-vieille");
+    const recent = await compteDeTest("purge-visite-recente");
+    const visite = (jours: number) => ({ source: "facebook" as const, campagne: "Test", contenu: "Pub", le: new Date(Date.now() - jours * 86400e3).toISOString() });
+    const gardee = visite(2);
+    await db()
+      .update(schema.users)
+      .set({ derniereVisite: visite(8) })
+      .where(eq(schema.users.id, vieux.id));
+    await db().update(schema.users).set({ derniereVisite: gardee }).where(eq(schema.users.id, recent.id));
+    await purger();
+    const [a, b] = await Promise.all(
+      [vieux, recent].map(async (u) => (await db().select({ v: schema.users.derniereVisite }).from(schema.users).where(eq(schema.users.id, u.id)))[0]!.v),
+    );
+    expect(a).toBeNull();
+    expect(b).toEqual(gardee);
   });
 
   it("le sel de la veille reste, même le soir du passage à l’heure d’hiver", async () => {

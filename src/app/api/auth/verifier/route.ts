@@ -7,7 +7,7 @@ import { ipDe, LIMITES } from "@/server/limites";
 import { entre } from "@/server/invitations";
 import { garde } from "@/server/requete";
 import { ROUTES } from "@/types/api";
-import { noterLaSourceDuCompte } from "@/server/visites";
+import { noterLaVisiteDuCompte } from "@/server/visites";
 import { noterLaMarraine } from "@/server/parrainage";
 
 /* Le corps du contrat, l’email vérifié comme à la demande du code */
@@ -33,8 +33,12 @@ export const POST = route("POST /api/auth/verifier", async (req: Request) => {
   /* Bêta fermée : un email retiré de la liste après l’envoi de son code (seul celui qui a le code l’apprend) */
   if (!(await entre(b.email))) return erreur("beta");
   const utilisateur = await compteDe(b.email);
-  /* Un compte qui vient de naître : d’où il est venu (sa visite du jour), après la réponse */
-  if (Date.now() - new Date(utilisateur.createdAt).getTime() < 10 * 60_000) after(() => noterLaSourceDuCompte(req, utilisateur.id));
+  /*
+   * Après la réponse : le compte retient la visite de cette connexion qui a une source (la pub d’où revient un ancien
+   * compte), et un compte qui vient de naître reprend d’où il est venu (sa visite du jour)
+   */
+  const neuf = Date.now() - new Date(utilisateur.createdAt).getTime() < 10 * 60_000;
+  after(() => noterLaVisiteDuCompte(req, utilisateur.id, { neuf }));
   /* Venu par le lien d’une amie (/p/<code>) : sa marraine, si le compte est neuf ; le code, lu une fois, s’efface */
   const parrain = await lireParrain();
   if (parrain) {

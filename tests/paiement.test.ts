@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -63,6 +64,7 @@ import { cleDeLimiteDuCompte } from "@/server/email-canonique";
 import { LIMITES } from "@/server/limites";
 import { webhookFactice, type WebhookFactice } from "@/server/paiement/factice";
 import { signerWebhook } from "@/server/paiement/signature";
+import { noterSigne } from "@/server/visites";
 import type { AchatDuCompte, EtatAchat, OffreUniqueMontree, PaiementCommence, WebhookDuFauxWhop } from "@/types/api";
 import { compteDeTest, convRattachee, debloquerLaConv, ligneEnBase } from "./aide/fixtures";
 
@@ -230,6 +232,57 @@ describe("commencer un paiement (POST /api/paiement)", () => {
     expect(await payer({ offre: "rapport", renonciation: CASE_RENONCIATION.version })).toEqual({ status: 502, corps: { erreur: "panne" } });
     const statuts = (await db().select().from(schema.achats).where(eq(schema.achats.userId, u.id))).map((a) => a.statut).sort();
     expect(statuts).toEqual(["echoue", "en_attente"]);
+  });
+});
+
+describe("la visite qui amène l’achat (POST /api/paiement)", () => {
+  /* Une connexion à ce test (son adresse, son navigateur) : sa visite du jour n’est qu’à lui */
+  const connexion = (agent: string) => ({
+    origin: APPLI,
+    host: "localhost",
+    "x-forwarded-for": `10.66.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+    "user-agent": agent,
+  });
+  const commander = (entetes: Record<string, string>) =>
+    commencer(
+      new Request(`${APPLI}/api/paiement`, {
+        method: "POST",
+        headers: { ...entetes, "content-type": "application/json" },
+        body: JSON.stringify({ offre: "rapport", renonciation: CASE_RENONCIATION.version }),
+      }),
+    );
+
+  it("l’achat garde la source, la campagne et la pub de la visite de sa connexion ; sans visite, rien", async () => {
+    const campagne = `Campagne ${randomUUID()}`;
+    const contenu = `Pub ${randomUUID()}`;
+    const instagram = connexion("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0");
+    await noterSigne(new Request(`${APPLI}/api/presence`, { method: "POST", headers: instagram }), {
+      onglet: randomUUID(),
+      etape: "accueil",
+      premier: true,
+      utm: "instagram",
+      campagne,
+      contenu,
+    });
+    const { u } = await acheteur("paie-visite");
+    const r = await commander(instagram);
+    expect(r.status).toBe(200);
+    const { achat } = (await r.json()) as PaiementCommence;
+    expect(await achatEnBase(achat)).toMatchObject({ visiteSource: "instagram", visiteCampagne: campagne, visiteContenu: contenu, visiteLe: expect.any(Date) });
+    /* Le compte la retient aussi, pour un achat d’après (d’un autre appareil) */
+    const [compte] = await db().select({ visite: schema.users.derniereVisite }).from(schema.users).where(eq(schema.users.id, u.id));
+    expect(compte?.visite).toMatchObject({ source: "instagram", campagne, contenu });
+
+    /* Un autre compte, d’une connexion sans visite : un achat sans visite, qui part quand même */
+    await acheteur("paie-sans-visite");
+    const sans = await commander(connexion("Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0"));
+    expect(sans.status).toBe(200);
+    expect(await achatEnBase(((await sans.json()) as PaiementCommence).achat)).toMatchObject({
+      visiteSource: null,
+      visiteCampagne: null,
+      visiteContenu: null,
+      visiteLe: null,
+    });
   });
 });
 

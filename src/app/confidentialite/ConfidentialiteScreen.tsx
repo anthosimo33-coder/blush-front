@@ -34,6 +34,11 @@ import { derniereMiseAJour, NBSP } from "@/lib/format";
  * ni identifiant, src/lib/chemins.ts) entre dans « Les visites, sans cookie » (« et par quelle page », « et ta page
  * d’arrivée ») : phrase validée par l’utilisateur ce jour-là, date de la page dans CONFIDENTIALITE_MISE_A_JOUR.
  * TODO(produit): reporter cette phrase dans le PDF de confidentialité de Whop.
+ * TODO(produit): le 13 décembre 2026, pour ranger les ventes par la pub qui les amène (« Pubs Meta » d’/admin,
+ * src/server/visites.ts) : la visite garde le nom de la campagne et de la pub de son lien (visites.campagne,
+ * visites.contenu, 90 jours), le compte sa dernière visite venue d’un lien sept jours (users.derniere_visite), l’achat
+ * le lien qui l’a amené (achats.visite_*). La phrase « Si tu crées un compte… » le dit, date de la page changée : à
+ * valider, puis à reporter dans le PDF de confidentialité de Whop.
  */
 
 function Ligne({
@@ -90,7 +95,7 @@ export function ConfidentialiteScreen() {
           Si tu ouvres le paiement sans aller au bout, BLUSH peut t’envoyer un mail deux heures après, une seule fois. Rien de ta conv, aucun prénom, et un lien pour ne plus en
           recevoir.
         </Ligne>
-        {/* Le comptage des visites et le direct d’/admin (src/server/visites.ts) : sans cookie, l’adresse IP jamais écrite, gardés deux jours (la ville, l’écran) et 90 jours (la visite du jour et sa page d’arrivée, les jalons du tunnel) */}
+        {/* Le comptage des visites et le direct d’/admin (src/server/visites.ts) : sans cookie, l’adresse IP jamais écrite, gardés deux jours (la ville, l’écran) et 90 jours (la visite du jour, sa page d’arrivée et le nom de la pub de son lien, les jalons du tunnel) */}
         <Ligne icone="people" titre="Les visites, sans cookie">
           Pour savoir combien de personnes passent sur BLUSH, d’où elles arrivent (TikTok, Instagram, un moteur de recherche, un lien partagé…) et par quelle page, on compte les
           visites sans cookie{NBSP}: ton adresse IP sert à faire un code anonyme qui change chaque jour, et n’est gardée nulle part. La ville de ta connexion et l’écran où tu es
@@ -98,7 +103,8 @@ export function ConfidentialiteScreen() {
           90 jours au plus. Ces pages vues et ces étapes partent aussi chez PostHog, notre outil de mesure, en Allemagne{NBSP}: sans cookie, sans ton nom ni ton email, et sans rien
           de ta conv. PostHog enregistre aussi comment tu te sers du site (où tu touches, jusqu’où tu fais défiler, les écrans de BLUSH tels qu’ils s’affichent, ses réponses et ton
           rapport compris), jamais ta conv{NBSP}: ses messages, ceux que tu envoies à BLUSH, vos prénoms, les infos de sa fiche, ton email, ce que tu tapes et les images y restent
-          masqués. Si tu crées un compte, il garde seulement d’où tu es venu et ta page d’arrivée.
+          masqués. Si tu crées un compte, il garde seulement d’où tu es venu, ta page d’arrivée et, sept jours, le lien de ta dernière visite (le nom d’une pub, par exemple){NBSP};
+          un achat garde le lien qui l’a amené.
         </Ligne>
         {/* Les pubs de Meta (src/server/pubs-meta.ts, src/components/shell/BandeauPubs.tsx) : seulement avec l’accord du bandeau ; TODO(produit): à relire par un juriste, puis le PDF de Whop */}
         <Ligne icone="link" titre="Les pubs sur Insta et Facebook, si tu acceptes" id="pubs">

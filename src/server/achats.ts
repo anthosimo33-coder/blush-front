@@ -23,7 +23,7 @@ import { reparerLaChaine } from "./pipeline";
 import { rangerLAchat } from "./population";
 import { envoyerAchatAMeta } from "./pubs-meta";
 import { lotValable } from "./roue";
-import { noterAchatAuFil } from "./visites";
+import { noterAchatAuFil, type VisiteDeLAchat } from "./visites";
 
 /*
  * Les achats : commandés au prix du catalogue (src/contenu/offres.ts), puis livrés une fois payés, ou repris s’ils sont
@@ -72,7 +72,8 @@ const EN_ATTENTE_MAX = 10;
  * aussi, et le lot noté sur l’achat, pris à la livraison. `renonciation` : la renonciation au délai de rétractation
  * donnée avec la commande (sa version et son heure), gardée avec l’achat. `vente` : la carte du chat d’où il se paie
  * (src/server/vente.ts), notée avec lui pour /admin. `pubs` : ce que Meta saura relier à une pub, avec l’accord de la
- * personne (src/server/pubs-meta.ts, traceDe), gardé jusqu’au paiement. Rend l’achat, ou le refus.
+ * personne (src/server/pubs-meta.ts, traceDe), gardé jusqu’au paiement. `visite` : la visite qui l’amène
+ * (src/server/visites.ts, visiteDeLaCommande), figée avec lui pour les ventes par pub d’/admin. Rend l’achat, ou le refus.
  */
 export async function commander(
   compte: Pick<Utilisateur, "id" | "email">,
@@ -83,7 +84,15 @@ export async function commander(
     renonciation,
     vente = null,
     pubs = null,
-  }: { storyId?: string | null; fournisseur: FournisseurPaiement; renonciation?: Consentement; vente?: GenreVendu | null; pubs?: TraceMeta | null },
+    visite = null,
+  }: {
+    storyId?: string | null;
+    fournisseur: FournisseurPaiement;
+    renonciation?: Consentement;
+    vente?: GenreVendu | null;
+    pubs?: TraceMeta | null;
+    visite?: VisiteDeLAchat | null;
+  },
 ): Promise<Achat | RefusDeCommande> {
   const c = CATALOGUE[offre];
   /* Un onglet ouvert avant la grille du 23 octobre peut encore l’envoyer (z.enum(OFFRES) l’accepte : les achats passés la portent) */
@@ -133,6 +142,10 @@ export async function commander(
       renonciationLe: renonciation?.le ?? null,
       vente,
       pubsMeta: pubs,
+      visiteSource: visite?.source ?? null,
+      visiteCampagne: visite?.campagne ?? null,
+      visiteContenu: visite?.contenu ?? null,
+      visiteLe: visite?.le ?? null,
     })
     .returning();
   return achat!;

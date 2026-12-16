@@ -16,6 +16,7 @@ import type { BaseDeLAdmin } from "./EnTete";
 import { GestesDeLEquipe } from "./GestesDeLEquipe";
 import { Bloc } from "./morceaux";
 import { Navigateurs } from "./Navigateurs";
+import { PubsMeta } from "./PubsMeta";
 import { nomsDeLaPeriode } from "./periodes";
 import {
   CeQuiSeVend,
@@ -91,6 +92,7 @@ export function PilotagePropre({
             <div className={COTE_A_COTE}>
               <Sources p={p} />
             </div>
+            <PubsMeta p={p} />
             <PagesDArrivee p={p} />
             <QuiImporte p={p} periode={periode} />
           </>

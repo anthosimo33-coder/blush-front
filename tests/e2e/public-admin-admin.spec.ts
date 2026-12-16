@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { CASE_IMPORT } from "../../src/contenu/consentements";
-import { ADMIN, compteDe, emailLibre, expect, exportWhatsApp, INVITES, lectureFaite, origine, RESEAU, seConnecter, seConnecterAdmin, sql, test } from "./aide";
+import { ADMIN, compteDe, emailLibre, expect, exportWhatsApp, INVITES, lectureFaite, origine, payer, RESEAU, seConnecter, seConnecterAdmin, sql, test } from "./aide";
 
 /*
  * Le tableau de bord (/admin, le pilotage rangé : le résumé et ses rubriques ; /admin/direct ; le pilotage d’avant à
@@ -84,7 +84,7 @@ test("connecté avec l’email de l’équipe, /admin ouvre le résumé : ses da
 
   await test.step("chaque rubrique : son titre, ses cartes, ses dates", async () => {
     for (const [vue, titre, cartes] of [
-      ["acquisition", "Acquisition", ["D’où ils viennent", "Pages d’arrivée", "Qui importe"]],
+      ["acquisition", "Acquisition", ["D’où ils viennent", "Pubs Meta", "Pages d’arrivée", "Qui importe"]],
       ["tunnel", "Tunnel", ["Le tunnel", "L’import, écran par écran", "Le paywall, jusqu’au paiement", "Le haut du paywall"]],
       ["ventes", "Ventes", ["Ce qui se vend", "La vente dans le chat", "Les mails des séquences"]],
       ["couts", "Coûts et marge", ["Ce que coûte l’IA", "L’IA avant l’achat"]],
@@ -138,6 +138,53 @@ test("connecté avec l’email de l’équipe, /admin ouvre le résumé : ses da
   await test.step("une rubrique inconnue laisse le résumé", async () => {
     await page.goto("/admin?vue=nimporte");
     await expect(page.getByRole("heading", { level: 1, name: "Résumé" })).toBeVisible();
+  });
+});
+
+test("une vente venue d’une pub Meta se range sous sa campagne et sa pub, même d’un compte que « D’où ils viennent » range ailleurs", async ({ page }, testInfo) => {
+  const email = emailLibre(testInfo, "pub-meta");
+  const id = `${testInfo.parallelIndex}-${Date.now().toString(36)}`;
+  const campagne = `Test ABO – Achat ${id}`;
+  const contenu = `La nuit blanche – Témoignage ${id}`;
+
+  await test.step("le lien de la pub : le premier signe de l’onglet porte le nom de sa campagne et de sa pub", async () => {
+    const lien = new URLSearchParams({ utm_source: "facebook", utm_medium: "paid", utm_campaign: campagne, utm_content: contenu });
+    const [signe] = await Promise.all([
+      page.waitForResponse((r) => new URL(r.url()).pathname === "/api/presence" && r.request().method() === "POST", { timeout: RESEAU }),
+      page.goto(`/?${lien}`),
+    ]);
+    expect(signe.request().postDataJSON()).toMatchObject({ premier: true, utm: "facebook", campagne, contenu });
+    expect(signe.status()).toBe(200);
+  });
+
+  let achat = "";
+  await test.step("un compte d’avant le suivi (sans canal) lit sa conv, puis paie le rapport : l’achat garde la visite de la pub", async () => {
+    await lectureFaite(page, testInfo, email);
+    await sql()`update users set source = null, arrivee = null, derniere_visite = null, created_at = now() - interval '60 days' where email = ${email.toLowerCase()}`;
+    ({ achat } = await payer(page, "rapport"));
+    const [a] = await sql()<{ source: string; campagne: string; contenu: string }[]>`
+      select visite_source as source, visite_campagne as campagne, visite_contenu as contenu from achats where id = ${achat}`;
+    expect(a).toEqual({ source: "facebook", campagne, contenu });
+  });
+
+  await test.step("dans /admin, « Pubs Meta » : la campagne et sa pub, un acheteur et ce qu’il a payé", async () => {
+    const [{ centimes } = { centimes: 0 }] = await sql()<{ centimes: number }[]>`select centimes from achats where id = ${achat}`;
+    expect(centimes).toBeGreaterThan(0);
+    const paye = `${(centimes / 100).toFixed(2).replace(".", ",")}\u00a0€`;
+    await seConnecterAdmin(page);
+    expect((await page.goto("/admin?vue=acquisition&p=1"))?.status()).toBe(200);
+    const carte = page.getByRole("region", { name: "Les pubs Meta, à faire défiler" });
+    for (const nom of [campagne, contenu]) {
+      const cases = carte
+        .getByRole("row")
+        .filter({ has: page.getByRole("rowheader", { name: nom, exact: true }) })
+        .getByRole("cell");
+      /* Visiteurs, importent, paywall, achètent, CA */
+      await expect(cases.nth(0), nom).toHaveText("1");
+      await expect(cases.nth(3), nom).toHaveText("1");
+      await expect(cases.nth(4), nom).toHaveText(paye);
+    }
+    await expect(page.getByText(/^Toutes les visites venues de Facebook\u00a0: .* Dont \d+\u00a0acheteurs? que «\u00a0D’où ils viennent\u00a0» range ailleurs/)).toBeVisible();
   });
 });
 

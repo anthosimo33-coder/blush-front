@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { groupeDArrivee, margeApresIA } from "@/contenu/pilotage";
 import { arriveeDe } from "@/lib/chemins";
-import { ARRIVEE_MAX } from "@/lib/limites";
-import { etapeDe, referentDe } from "@/lib/presence";
-import { lieuDe, sourceDe } from "@/server/visites";
+import { ARRIVEE_MAX, NOM_UTM_MAX } from "@/lib/limites";
+import { etapeDe, nomsDeLaPub, referentDe } from "@/lib/presence";
+import { lieuDe, nomUtm, sourceDe } from "@/server/visites";
 
 /* Les navigateurs intégrés des applis, tels qu’ils se présentent */
 const TIKTOK = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 musical_ly_36.5.0 BytedanceWebview/d8a21c6";
@@ -144,6 +144,25 @@ describe("le site d’avant, tel que le navigateur l’envoie (src/lib/presence.
     expect(referentDe("android-app://com.google.android.gm/?compte=lea@exemple.fr", ICI)).toBe("android-app://com.google.android.gm");
     /* Une autre adresse sans origine : rien plutôt que « null » */
     expect(referentDe("about:blank", ICI)).toBeUndefined();
+  });
+});
+
+describe("le nom de la campagne et de la pub d’une visite (utm_campaign, utm_content)", () => {
+  it("lus à l’arrivée tels que Meta les remplit, coupés à NOM_UTM_MAX ; rien pour un nom vide (src/lib/presence.ts)", () => {
+    const lien = "utm_source=facebook&utm_medium=paid&utm_campaign=Test%20ABO%20%E2%80%93%20Achat&utm_content=Le%20message%20vu%20%E2%80%93%20Sans%20filtre";
+    expect(nomsDeLaPub(new URLSearchParams(lien))).toEqual({ campagne: "Test ABO – Achat", contenu: "Le message vu – Sans filtre" });
+    expect(nomsDeLaPub(new URLSearchParams("utm_source=facebook"))).toEqual({});
+    expect(nomsDeLaPub(new URLSearchParams("utm_campaign=%20%20&utm_content="))).toEqual({});
+    expect(nomsDeLaPub(new URLSearchParams(`utm_content=${"a".repeat(NOM_UTM_MAX + 20)}`)).contenu).toHaveLength(NOM_UTM_MAX);
+  });
+
+  it("renettoyés par le serveur (le navigateur peut mentir) : ni caractère invisible ni retour à la ligne, les espaces resserrés, coupés à NOM_UTM_MAX (src/server/visites.ts)", () => {
+    expect(nomUtm("  Test\u200b ABO\n–\tAchat  ")).toBe("Test ABO – Achat");
+    expect(nomUtm("Pub\u0000\u202e A")).toBe("Pub A");
+    expect(nomUtm("x".repeat(NOM_UTM_MAX + 5))).toHaveLength(NOM_UTM_MAX);
+    /* Coupé sur un espace : il ne reste pas au bout */
+    expect(nomUtm(`${"x".repeat(NOM_UTM_MAX - 1)} y`)).toBe("x".repeat(NOM_UTM_MAX - 1));
+    for (const vide of [undefined, "", "   ", "\u200b\ufeff"]) expect(nomUtm(vide), JSON.stringify(vide)).toBeNull();
   });
 });
 

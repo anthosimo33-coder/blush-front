@@ -14,6 +14,7 @@ import { estEquipe } from "../droits";
 import { cleDeLimiteDuCompte } from "../email-canonique";
 import { UUID } from "../histoires";
 import type { Consentement } from "../juridique";
+import type { VisiteDeLAchat } from "../visites";
 import { URL_SITE } from "../env";
 import { journal, journalErreur } from "../journal";
 import { LIMITES, sousLaLimite } from "../limites";
@@ -223,7 +224,8 @@ export type RefusDePaiement = "bientot" | "carte" | RefusDeCommande;
  * l’acheter), puis, avec un `jeton` des Elements de Whop, le paiement dans la feuille ; sinon le paiement en un geste
  * (les offres de « C’est débloqué », et une recharge du chat quand il le demande : `geste`), ou la page de Whop où le payer.
  * `vente` : la carte du chat d’où il se paie, notée avec l’achat (commander) ; `pubs`, ce que Meta saura relier à une pub
- * (avec l’accord, traceDe), gardé avec lui jusqu’au paiement.
+ * (avec l’accord, traceDe), gardé avec lui jusqu’au paiement ; `visite`, la visite qui l’amène (visiteDeLaCommande),
+ * figée avec lui.
  * Refusé dans la feuille (« carte »), ou une page que Whop refuse de créer, l’achat passe « echoue » (rien n’a été
  * payé) ; une panne remonte (« panne »). Un paiement dont Whop n’a pas dit s’il est parti (aVerifier) reste en attente,
  * sans paiement : l’écran attend son webhook sur la page du retour. Un paiement parti malgré tout se livre quand même
@@ -234,12 +236,18 @@ export async function commencerPaiement(
   offre: OffreId,
   storyId: string | null,
   renonciation: Consentement | null,
-  { jeton = null, geste = false, vente = null, pubs = null }: { jeton?: string | null; geste?: boolean; vente?: GenreVendu | null; pubs?: TraceMeta | null } = {},
+  {
+    jeton = null,
+    geste = false,
+    vente = null,
+    pubs = null,
+    visite = null,
+  }: { jeton?: string | null; geste?: boolean; vente?: GenreVendu | null; pubs?: TraceMeta | null; visite?: VisiteDeLAchat | null } = {},
 ): Promise<PaiementCommence | RefusDePaiement> {
   const f = fournisseur();
   if (!f) return "bientot";
   if (estEquipe(compte)) return "deja";
-  const achat = await commander(compte, offre, { storyId, fournisseur: f.mode, renonciation: renonciation ?? undefined, vente, pubs });
+  const achat = await commander(compte, offre, { storyId, fournisseur: f.mode, renonciation: renonciation ?? undefined, vente, pubs, visite });
   if (typeof achat === "string") return achat;
   const retour = adresseDuRetour(f, achat.id);
   try {

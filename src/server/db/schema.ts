@@ -41,6 +41,7 @@ import {
   STATUTS_ACHAT,
   TYPES_D_IMPORT,
   VOIX,
+  type VisiteRetenue,
 } from "../../types";
 import {
   ACTIONS_EQUIPE,
@@ -126,6 +127,14 @@ export const users = pgTable("users", {
    * tableau de bord en tire les ventes par page d’arrivée.
    */
   arrivee: text("arrivee"),
+  /**
+   * Sa dernière visite avec une source (jamais « direct ») : d’où, le nom de la campagne et de la pub (utm_campaign,
+   * utm_content), et l’heure de son arrivée. Retrouvée par l’empreinte anonyme de la connexion à chaque connexion par
+   * code et à chaque paiement ouvert (src/server/visites.ts, retenirLaVisite), remplacée par une plus récente : un compte
+   * d’avant le suivi revenu par une pub l’a aussi. La commande en tire la visite qui amène l’achat (achats.visite_*).
+   * Effacée par la purge au-delà de 7 jours (VISITE_D_UN_ACHAT_JOURS) : elle ne sert plus à aucun achat. null : aucune.
+   */
+  derniereVisite: jsonb("derniere_visite").$type<VisiteRetenue>(),
   /**
    * « Quitter le mode tournage » touché, connecté à ce compte : l’heure. Ses prises d’avant ne font plus de lui le compte
    * d’une créatrice, à qui une vraie lecture est refusée (src/server/tournage.ts, estCreatrice) ; une nouvelle prise, si.
@@ -776,6 +785,18 @@ export const achats = pgTable(
      * (ou pas : pas un vrai client), et par la purge au-delà de 7 jours. Vide : pas d’accord, ou déjà envoyé.
      */
     pubsMeta: jsonb("pubs_meta").$type<TraceMeta>(),
+    /**
+     * La visite qui a amené l’achat, figée à la commande (src/server/visites.ts, visiteDeLaCommande) : la dernière avec
+     * une source dans les 7 jours (VISITE_D_UN_ACHAT_JOURS), celle de la connexion qui commande ou la dernière retenue
+     * pour le compte (users.derniere_visite) ; sinon « direct », si la connexion n’a qu’une visite directe. D’où elle
+     * vient, le nom de sa campagne et de sa pub (utm_campaign, utm_content) et l’heure de son arrivée : /admin en tire les
+     * ventes par pub Meta, quel que soit le canal du compte (users.source). Tout null : aucune visite retrouvée, ou un
+     * achat d’avant (le 13 décembre 2026).
+     */
+    visiteSource: text("visite_source", { enum: SOURCES_VISITE }),
+    visiteCampagne: text("visite_campagne"),
+    visiteContenu: text("visite_contenu"),
+    visiteLe: quand("visite_le"),
   },
   (t) => [index("achats_user_idx").on(t.userId), index("achats_story_idx").on(t.storyId), index("achats_cree_idx").on(t.creeLe)],
 );
@@ -910,6 +931,13 @@ export const visites = pgTable(
      * (« /v/:id »). null : une visite d’avant qu’on la note (le 3 novembre 2026).
      */
     arrivee: text("arrivee"),
+    /**
+     * Le nom de la campagne et celui de la pub de son premier signe (utm_campaign, utm_content : les pubs Meta portent
+     * {{campaign.name}} et {{ad.name}}, nos mails la sorte du mail en campagne), nettoyés et coupés à NOM_UTM_MAX. null :
+     * sans eux, ou une visite d’avant qu’on les note (le 13 décembre 2026).
+     */
+    campagne: text("campagne"),
+    contenu: text("contenu"),
     arriveLe: quand("arrive_le").notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.jour, t.empreinte] }), index("visites_arrive_idx").on(t.arriveLe)],

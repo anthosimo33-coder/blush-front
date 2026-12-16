@@ -1,11 +1,12 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { JALONS_PAR_APPLI, type AppKind, type EtapeVisite, type GenreFil, type Jalon, type JalonParAppli, type OffreId, type SourceVisite } from "@/types";
+import { JALONS_PAR_APPLI, type AppKind, type EtapeVisite, type GenreFil, type Jalon, type JalonParAppli, type OffreId, type SourceVisite, type VisiteRetenue } from "@/types";
 import { arriveeDe } from "@/lib/chemins";
+import { NOM_UTM_MAX } from "@/lib/limites";
 import { NOMS_DU_TOURNAGE } from "@/lib/noms-cookies";
 import { db, schema } from "./db";
-import { auMieux } from "./journal";
+import { auMieux, journalErreur } from "./journal";
 import { ipDe } from "./limites";
 import { aujourdhuiParis } from "./temps";
 
@@ -14,9 +15,12 @@ import { aujourdhuiParis } from "./temps";
  * - un visiteur se compte une fois par jour (de Paris), par l’empreinte de sa connexion : son adresse IP et son navigateur
  *   mêlés au sel du jour, tiré au hasard et effacé le surlendemain. L’adresse IP ne s’écrit nulle part, et une fois le sel
  *   parti, plus rien ne relie une empreinte à une connexion. La même personne revenue un autre jour compte une fois de plus ;
- * - la visite garde d’où elle vient (sourceDe) et sa page d’arrivée : le chemin de sa première page, nettoyé (ni
- *   requête, ni identifiant : src/lib/chemins.ts) ; un compte créé reprend l’une et l’autre (les ventes par source et par
- *   page d’arrivée d’/admin) ;
+ * - la visite garde d’où elle vient (sourceDe), le nom de sa campagne et de sa pub (utm_campaign, utm_content, nomUtm)
+ *   et sa page d’arrivée : le chemin de sa première page, nettoyé (ni requête, ni identifiant : src/lib/chemins.ts) ; un
+ *   compte créé reprend sa source et sa page d’arrivée (les ventes par source et par page d’arrivée d’/admin) ;
+ * - un compte retient sa dernière visite avec une source (users.derniere_visite), retrouvée par la même empreinte à
+ *   chaque connexion par code et à chaque paiement ouvert ; la commande en tire la visite qui amène l’achat
+ *   (visiteDeLaCommande : les ventes par pub Meta d’/admin, même pour un compte d’avant le suivi) ;
  * - chaque onglet ouvert fait signe toutes les 40 secondes tant qu’il est visible (src/lib/presence.ts) : l’écran où il
  *   est, d’où il vient, et la ville de sa connexion (celle que donne l’hébergeur, à la ville près) ;
  * - le fil du direct note une ville et un geste (une arrivée, un import, un paiement, un achat, un partage), jamais un
@@ -33,6 +37,11 @@ export const EN_LIGNE_S = 90;
 export const PRESENCES_GARDEES_JOURS = 2;
 /** Combien de jours on garde les visites (une ligne par visiteur et par jour) : deux périodes de 30 jours, et de la marge. */
 export const VISITES_GARDEES_JOURS = 90;
+/**
+ * Jusqu’à combien de jours avant sa commande une visite amène un achat (visiteDeLaCommande) : la fenêtre du clic chez
+ * Meta. Au-delà, la visite retenue d’un compte (users.derniere_visite) ne sert plus : la purge l’efface.
+ */
+export const VISITE_D_UN_ACHAT_JOURS = 7;
 
 /* Les applis dont le navigateur intégré se reconnaît à son nom (quand il ne dit pas d’où il vient) */
 const APPLIS: [RegExp, SourceVisite][] = [
@@ -105,6 +114,21 @@ export function sourceDe({ utm, referent, chemin, agent }: { utm?: string; refer
   if (avant?.hote && !/(^|\.)askblush\.com$|^localhost$/.test(avant.hote)) return SITES.find(([re]) => re.test(avant.hote))?.[1] ?? "autre";
   if (agent) for (const [re, source] of APPLIS) if (re.test(agent)) return source;
   return "direct";
+}
+
+/*
+ * Les caractères de contrôle (Cc) et de mise en forme invisibles (Cf : les espaces sans largeur, les marques de sens
+ * d’écriture, le trait d’union conditionnel) d’un nom ; les séparateurs de ligne sont des espaces (\s)
+ */
+const INVISIBLES = /[\p{Cc}\p{Cf}]/gu;
+
+/**
+ * Le nom d’une campagne ou d’une pub (utm_campaign, utm_content) tel qu’on le garde : sans caractère de contrôle ni
+ * invisible, les espaces réduits à un, coupé à NOM_UTM_MAX ; null s’il n’en reste rien. Le navigateur peut mentir : un
+ * nom forgé ne s’affiche que dans /admin, comme le reste de la visite.
+ */
+export function nomUtm(nom: string | undefined): string | null {
+  return nom?.replace(INVISIBLES, " ").replace(/\s+/g, " ").trim().slice(0, NOM_UTM_MAX).trim() || null;
 }
 
 /* Le site d’avant (son nom), ou l’appli Android d’avant (son paquet) ; null : pas une adresse */
@@ -212,11 +236,12 @@ const enModeTournage = (req: Request) => (req.headers.get("cookie") ?? "").split
  * Le signe d’un onglet (POST /api/presence) : son identifiant, l’écran, d’où il vient, et à son premier signe (qui
  * compte la visite) la page d’arrivée.
  */
-export type Signe = { onglet: string; etape: EtapeVisite; premier: boolean; utm?: string; referent?: string; arrivee?: string };
+export type Signe = { onglet: string; etape: EtapeVisite; premier: boolean; utm?: string; campagne?: string; contenu?: string; referent?: string; arrivee?: string };
 
 /**
  * Note le signe d’un onglet : sa ligne de la minute (en ligne maintenant, l’écran, la ville), et à son premier signe la
- * visite du jour (une par empreinte, avec sa page d’arrivée renettoyée ici : le navigateur peut mentir) ; une première
+ * visite du jour (une par empreinte, avec sa page d’arrivée renettoyée ici, et le nom de sa campagne et de sa pub,
+ * renettoyés aussi : le navigateur peut mentir) ; une première
  * visite du jour va au fil du direct (« arrive de TikTok »). Un navigateur en mode tournage (une créatrice qui filme,
  * src/server/tournage.ts) n’est ni une visite, ni dans le direct.
  */
@@ -239,7 +264,9 @@ export async function noterSigne(req: Request, signe: Signe): Promise<void> {
         ...lieu,
       })
       .onConflictDoUpdate({ target: [p.onglet, p.minute], set: { vuLe: sql`now()`, etape: signe.etape } }),
-    signe.premier ? compterLaVisite(req, { source, arrivee: signe.arrivee ? arriveeDe(signe.arrivee) : null }, lieu.ville) : null,
+    signe.premier
+      ? compterLaVisite(req, { source, arrivee: signe.arrivee ? arriveeDe(signe.arrivee) : null, campagne: nomUtm(signe.campagne), contenu: nomUtm(signe.contenu) }, lieu.ville)
+      : null,
   ]);
 }
 
@@ -274,49 +301,118 @@ export async function noterJalon(req: Request, jalon: Jalon, appli?: AppKind): P
 type Venue = { source: SourceVisite; arrivee: string | null };
 
 /** Compte la visite du jour de cette connexion, une fois ; la première du jour va au fil. */
-async function compterLaVisite(req: Request, { source, arrivee }: Venue, ville: string | null): Promise<void> {
+async function compterLaVisite(req: Request, venue: Venue & { campagne: string | null; contenu: string | null }, ville: string | null): Promise<void> {
   const jour = aujourdhuiParis().iso;
   const empreinte = await empreinteDe(req, jour);
-  const nouvelle = await db().insert(schema.visites).values({ jour, empreinte, source, arrivee }).onConflictDoNothing().returning({ jour: schema.visites.jour });
-  if (nouvelle.length) await db().insert(schema.filDirect).values({ genre: "arrivee", ville, source });
+  const nouvelle = await db()
+    .insert(schema.visites)
+    .values({ jour, empreinte, ...venue })
+    .onConflictDoNothing()
+    .returning({ jour: schema.visites.jour });
+  if (nouvelle.length) await db().insert(schema.filDirect).values({ genre: "arrivee", ville, source: venue.source });
 }
 
+/** Une visite retrouvée par l’empreinte de la connexion : d’où, sa page d’arrivée, sa campagne et sa pub, son heure. */
+type VisiteDeLaConnexion = Venue & { campagne: string | null; contenu: string | null; arriveLe: Date };
+
 /**
- * La visite de cette connexion, aujourd’hui ou hier (le même appareil, le même réseau) : sa source et sa page
- * d’arrivée ; ou null : pas de visite retrouvée (un réseau mobile qui a changé d’adresse, une visite d’avant le suivi).
+ * Les visites de cette connexion (le même appareil, le même réseau), celle d’aujourd’hui puis celle d’hier ; aucune : un
+ * réseau mobile qui a changé d’adresse, une visite d’avant le suivi. Hier ne se cherche que si son sel existe encore
+ * (sinon, pas de visite d’hier à retrouver).
  */
-export async function visiteDeLaConnexion(req: Request): Promise<Venue | null> {
+async function visitesDeLaConnexion(req: Request): Promise<VisiteDeLaConnexion[]> {
   const jour = aujourdhuiParis().iso;
   const jours = [jour, veilleDe(jour)];
   const t = schema.visites;
   const s = schema.selsDesVisites;
-  /* Hier ne se cherche que si son sel existe encore (sinon, pas de visite d’hier à retrouver) */
   const existants = new Set((await db().select({ jour: s.jour }).from(s).where(inArray(s.jour, jours))).map((l) => l.jour));
+  const visites: VisiteDeLaConnexion[] = [];
   for (const j of jours) {
     if (!existants.has(j)) continue;
     const [v] = await db()
-      .select({ source: t.source, arrivee: t.arrivee })
+      .select({ source: t.source, arrivee: t.arrivee, campagne: t.campagne, contenu: t.contenu, arriveLe: t.arriveLe })
       .from(t)
       .where(and(eq(t.jour, j), eq(t.empreinte, await empreinteDe(req, j))));
-    if (v) return v;
+    if (v) visites.push(v);
   }
-  return null;
+  return visites;
 }
 
 /**
- * Donne à un compte qui vient d’être créé la source et la page d’arrivée de sa visite (une fois : un compte qui a déjà
- * une source les garde).
+ * La visite de cette connexion, aujourd’hui ou hier : sa source et sa page d’arrivée ; ou null : pas de visite retrouvée
+ * (visitesDeLaConnexion).
  */
-export async function noterLaSourceDuCompte(req: Request, userId: string): Promise<void> {
+export async function visiteDeLaConnexion(req: Request): Promise<Venue | null> {
+  const [v] = await visitesDeLaConnexion(req);
+  return v ? { source: v.source, arrivee: v.arrivee } : null;
+}
+
+/* La plus récente de ces visites qui a une source (jamais « direct »), telle qu’un compte la retient ; null sans aucune */
+const plusRecenteAvecSource = (visites: readonly VisiteDeLaConnexion[]): VisiteRetenue | null => {
+  const [v] = visites.filter((x) => x.source !== "direct").sort((a, b) => b.arriveLe.getTime() - a.arriveLe.getTime());
+  return v ? { source: v.source, campagne: v.campagne, contenu: v.contenu, le: v.arriveLe.toISOString() } : null;
+};
+
+/**
+ * Retient pour ce compte cette visite avec une source (users.derniere_visite), si elle est plus récente que celle qu’il a
+ * déjà (deux connexions de deux appareils peuvent se croiser).
+ */
+async function retenirLaVisite(userId: string, visite: VisiteRetenue | null): Promise<void> {
+  if (!visite) return;
+  const u = schema.users;
+  await db()
+    .update(u)
+    .set({ derniereVisite: visite })
+    .where(and(eq(u.id, userId), sql`(${u.derniereVisite} is null or (${u.derniereVisite}->>'le')::timestamptz < ${visite.le}::timestamptz)`));
+}
+
+/**
+ * À la connexion par code : le compte retient la visite de cette connexion qui a une source (retenirLaVisite), et un
+ * compte qui vient de naître (`neuf`) reprend aussi la source et la page d’arrivée de sa visite (une fois : un compte qui
+ * a déjà une source les garde ; un compte d’avant le suivi revenu ne prend pas pour source sa visite d’aujourd’hui).
+ */
+export async function noterLaVisiteDuCompte(req: Request, userId: string, { neuf }: { neuf: boolean }): Promise<void> {
   await auMieux(async () => {
-    const visite = await visiteDeLaConnexion(req);
-    if (!visite) return;
-    const u = schema.users;
-    await db()
-      .update(u)
-      .set(visite)
-      .where(and(eq(u.id, userId), sql`${u.source} is null`));
-  }, "source du compte non notée");
+    const visites = await visitesDeLaConnexion(req);
+    const [visite] = visites;
+    if (neuf && visite) {
+      const u = schema.users;
+      await db()
+        .update(u)
+        .set({ source: visite.source, arrivee: visite.arrivee })
+        .where(and(eq(u.id, userId), sql`${u.source} is null`));
+    }
+    await retenirLaVisite(userId, plusRecenteAvecSource(visites));
+  }, "visite du compte non notée");
+}
+
+/** La visite qui amène un achat, figée à sa commande (achats.visite_*). */
+export type VisiteDeLAchat = { source: SourceVisite; campagne: string | null; contenu: string | null; le: Date };
+
+/**
+ * La visite qui amène l’achat que ce compte commande, depuis cette connexion : la plus récente avec une source (jamais
+ * « direct ») arrivée dans les VISITE_D_UN_ACHAT_JOURS derniers jours, d’aujourd’hui ou d’hier sur cette connexion, ou
+ * celle que le compte a retenue (users.derniere_visite : une connexion par code, un paiement ouvert d’avant, peut-être
+ * d’un autre appareil) ; sans elle, la visite directe de cette connexion ; sinon null. La visite de cette connexion qui a
+ * une source est retenue au passage, pour un achat d’après. Ne lève jamais : sans visite, la commande part quand même.
+ */
+export async function visiteDeLaCommande(req: Request, userId: string): Promise<VisiteDeLAchat | null> {
+  try {
+    const [visites, [compte]] = await Promise.all([
+      visitesDeLaConnexion(req),
+      db().select({ visite: schema.users.derniereVisite }).from(schema.users).where(eq(schema.users.id, userId)),
+    ]);
+    const ici = plusRecenteAvecSource(visites);
+    await retenirLaVisite(userId, ici);
+    const depuis = Date.now() - VISITE_D_UN_ACHAT_JOURS * 86400e3;
+    const [avecSource] = [ici, compte?.visite ?? null].filter((v): v is VisiteRetenue => !!v && Date.parse(v.le) >= depuis).sort((a, b) => Date.parse(b.le) - Date.parse(a.le));
+    if (avecSource) return { source: avecSource.source, campagne: avecSource.campagne, contenu: avecSource.contenu, le: new Date(avecSource.le) };
+    const directe = visites.find((v) => v.source === "direct");
+    return directe ? { source: "direct", campagne: directe.campagne, contenu: directe.contenu, le: directe.arriveLe } : null;
+  } catch (e) {
+    journalErreur("visite de la commande non retrouvée", e);
+    return null;
+  }
 }
 
 /**
