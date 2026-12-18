@@ -235,7 +235,7 @@ describe("le coffre", () => {
     }
   });
 
-  it("n’accepte à l’écriture que la forme de la colonne : le compilateur le vérifie (tsc, dans npm run check)", () => {
+  it("n’accepte à l’écriture que la forme de la colonne : le compilateur le vérifie (tsc, dans pnpm check)", () => {
     // @ts-expect-error -- un lien partagé sans son titre
     coffre.ecrire("shares.data", { emoji: "🔥", subtitle: "" });
     // @ts-expect-error -- le verdict n’est pas le rapport

@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /*
- * `npm run dev` : l’appli en local, avec son back-end, sur une base Postgres de ce poste et le modèle factice.
+ * `pnpm dev` : l’appli en local, avec son back-end, sur une base Postgres de ce poste et le modèle factice.
  * 1. les fichiers .env du projet, comme `next dev` (.env.development.local, .env.local, .env.development, .env) ; ce
  *    qu’ils ne donnent pas : la base blush_dev de ce poste et le modèle factice (BLUSH_IA_FACTICE=1). Ce qu’on donne dans
  *    le shell l’emporte toujours ;
  * 2. BLUSH_CLE est exigée : sans fichier .env (cp .env.example .env.development.local) ni BLUSH_CLE dans le shell, rien
  *    ne démarre. Et le modèle factice refuse les vraies clés d’API ;
  * 3. une base locale est créée si elle manque (jamais effacée), puis les migrations de drizzle/ y sont appliquées ;
- * 4. puis `next dev`, avec les arguments donnés (npm run dev -- -p 3001), sur ce poste seulement (127.0.0.1) : next dev
+ * 4. puis `next dev`, avec les arguments donnés (pnpm dev -p 3001), sur ce poste seulement (127.0.0.1) : next dev
  *    écoute sinon sur toutes les interfaces (0.0.0.0), et le Wi-Fi joindrait l’appli et les outils de l’équipe (/apercu,
  *    dont /apercu/demander, qui appelle le vrai modèle avec ta clé). Pour un téléphone du réseau, le dire soi-même :
- *    npm run dev -- -H 0.0.0.0, et sans BLUSH_APERCU ni BLUSH_DEMANDER : le proxy ne sert /apercu qu’à une requête qui
+ *    pnpm dev -H 0.0.0.0, et sans BLUSH_APERCU ni BLUSH_DEMANDER : le proxy ne sert /apercu qu’à une requête qui
  *    demande ce poste (src/lib/hote-local.ts), mais l’hôte demandé se falsifie (curl -H 'Host: localhost'), donc ces
  *    outils, qui lisent ta conv et appellent le vrai modèle, refusent d’écouter le réseau.
  */
@@ -38,7 +38,7 @@ if (!process.env.DATABASE_URL) parDefaut.DATABASE_URL = process.env.DATABASE_URL
 if (!process.env.BLUSH_IA_FACTICE) parDefaut.BLUSH_IA_FACTICE = process.env.BLUSH_IA_FACTICE = "1";
 
 /* 2. La clé de chiffrement, et pas de vraie clé d’API avec le modèle factice */
-if (!process.env.BLUSH_CLE) arreter("BLUSH_CLE manque : copie la configuration de dev (cp .env.example .env.development.local), puis relance `npm run dev`");
+if (!process.env.BLUSH_CLE) arreter("BLUSH_CLE manque : copie la configuration de dev (cp .env.example .env.development.local), puis relance `pnpm dev`");
 /*
  * Le modèle factice ne coûte rien, mais une vraie clé qui traîne ferait quand même partir de vrais appels (une voix
  * ElevenLabs, un mail par Resend). On refuse plutôt que de la laisser passer.
@@ -87,7 +87,7 @@ if (estLocale(url.href)) {
     arreter(`la base ${nom} n’a pas pu être préparée sur ${url.host} (Postgres est-il lancé ?) : ${e.message}`);
   }
   console.log(`base ${nom} à jour`);
-} else console.log(`base ${nom} sur ${url.host} : ni créée ni migrée ici (npm run db:migrer)`);
+} else console.log(`base ${nom} sur ${url.host} : ni créée ni migrée ici (pnpm db:migrer)`);
 
 /* 4. next dev, avec l’environnement du shell et les valeurs par défaut (les fichiers .env, il les lit lui-même), sur 127.0.0.1 sauf -H donné */
 const hote = hoteDonne.length ? [] : ["-H", "127.0.0.1"];

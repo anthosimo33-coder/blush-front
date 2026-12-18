@@ -9,7 +9,7 @@ import { ROUTES, type CleFixe, type CleJson, type CleRoute, type Moi, type Route
  * répond sous sa propre ligne (repondre) et lit son corps par le schéma de cette ligne (lireCorps). Le navigateur n’en
  * importe que des types (zod reste au serveur : ESLint, tests/lint.test.ts), et appelle les routes par la couche de
  * service, pas par un fetch à lui. Ce que le compilateur vérifie (les deux bouts sous le même type) est écrit plus bas, en @ts-expect-error :
- * `npm run check` (tsc) le relit. La couche de service elle-même : tests/unit/api-client.test.ts.
+ * `pnpm check` (tsc) le relit. La couche de service elle-même : tests/unit/api-client.test.ts.
  */
 
 const RACINE = process.cwd();

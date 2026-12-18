@@ -7,7 +7,7 @@ import { fautesDeLArticle, fautesDuRegistre, nombreDeMots, ressemblance, RESSEMB
 
 /*
  * Les garde-fous des articles (tests/aide/articles.ts), appliqués au registre de production (src/contenu/articles) : un
- * article qui enfreint une règle de la charte fait échouer `npm run check`, donc la CI, avant toute mise en ligne. Chaque
+ * article qui enfreint une règle de la charte fait échouer `pnpm check`, donc la CI, avant toute mise en ligne. Chaque
  * règle est prouvée ici sur un article de test fautif, tiré des exemples des aperçus (src/app/apercu/guide/exemples.ts)
  * et validé un jour de test : un seul défaut à la fois, et le message qu’il fait lire à qui écrit.
  */

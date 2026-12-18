@@ -1,0 +1,18 @@
+# Les réglages de pnpm pour ce dépôt (un seul paquet : pas de `packages`). La version de pnpm est celle de
+# `packageManager` (package.json) : Corepack l’impose en local et chez Vercel, pnpm/action-setup dans la CI.
+
+# pnpm ne vérifie pas lui-même sa version : sinon, il l’écrirait dans un premier document de pnpm-lock.yaml, que le
+# graphe des dépendances de GitHub ne lit pas encore (plus d’alertes ni de mises à jour de sécurité de Dependabot).
+pmOnFail: ignore
+
+# L’esbuild de @esbuild-kit/core-utils (par drizzle-kit), au correctif de sécurité
+overrides:
+  "@esbuild-kit/core-utils>esbuild": 0.25.12
+
+# Les seuls paquets dont les scripts d’installation tournent ; un nouveau qui en demande un fait échouer `pnpm install`.
+# esbuild vérifie et met en place son binaire ; core-js n’affiche qu’un message, et unrs-resolver (eslint-config-next)
+# vérifie un binaire que ses dépendances optionnelles apportent déjà.
+allowBuilds:
+  esbuild: true
+  core-js: false
+  unrs-resolver: false

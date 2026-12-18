@@ -6,7 +6,7 @@ import type { AppKind, FicheFact, Goal, Guess, LevelId, Pronom } from "@/types";
 
 /*
  * Le vocabulaire du domaine est écrit deux fois : dans src/types pour l’appli, et dans prompts/lib, le sous-module, qui
- * n’importe rien de l’appli. Les vérifications de types sont faites par tsc (npm run check) : un mot ajouté ou retiré
+ * n’importe rien de l’appli. Les vérifications de types sont faites par tsc (pnpm check) : un mot ajouté ou retiré
  * d’un seul côté le fait échouer, avant tout test.
  */
 describe("le vocabulaire de l’appli et celui des prompts", () => {

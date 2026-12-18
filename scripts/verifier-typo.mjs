@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * La typographie des textes, vérifiée par `npm run check` (AGENTS.md, « Conventions BLUSH »). Trois règles :
+ * La typographie des textes, vérifiée par `pnpm check` (AGENTS.md, « Conventions BLUSH »). Trois règles :
  * - dans les textes que quelqu’un lit (l’appli, ses images de partage et ses mails : voir regleDesInsecables), une espace
  *   normale avant : ; ? ! » ou après « : il y faut l’insécable, sinon le signe peut partir seul à la ligne ;
  * - dans ces mêmes fichiers, l’insécable s’écrit d’une seule façon : `{NBSP}` (src/lib/format.ts) entre deux morceaux
@@ -216,7 +216,7 @@ export function verifier(fichiers = aVerifier()) {
   return { problemes, lus: lus.length };
 }
 
-/* Lancé comme script (par `npm run check`, ou à la main), même par un lien symbolique : on compare les chemins réels */
+/* Lancé comme script (par `pnpm check`, ou à la main), même par un lien symbolique : on compare les chemins réels */
 const lanceCommeScript = () => {
   try {
     return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));

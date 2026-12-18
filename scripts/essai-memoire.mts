@@ -1,8 +1,8 @@
-#!/usr/bin/env -S npx tsx --conditions=react-server
+#!/usr/bin/env -S pnpm exec tsx --conditions=react-server
 /*
  * La mise à jour de la mémoire avec le VRAI modèle, échange par échange (quelques centimes) : on part d’une mémoire
  * déjà créée (un résultat du 07), et on mesure ce que coûte chaque mise à jour.
- *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… npm run essai:memoire -- <résultat 07 .json> <echanges .json> <cas .json>
+ *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… pnpm essai:memoire <résultat 07 .json> <echanges .json> <cas .json>
  * `cas` : un cas du banc d’essai (une entrée de prompts/evals/cas.json), dont la conv (`fichier`) se lit dans le banc.
  * Les trois chemins se lisent depuis le dossier où la commande est tapée.
  */

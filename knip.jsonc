@@ -1,5 +1,5 @@
 /*
- * knip : le code mort (fichiers, exports et dépendances sans usage), vérifié par `npm run mort`, que lance `npm run check`.
+ * knip : le code mort (fichiers, exports et dépendances sans usage), vérifié par `pnpm mort`, que lance `pnpm check`.
  * Ses greffons de Next, Vitest, Playwright et drizzle-kit trouvent déjà les pages et les routes de src/app, src/proxy.ts,
  * next.config.ts, les tests et les fichiers de configuration ; on y ajoute les entrées qu’ils ne voient pas : les scripts
  * (lancés à la main ou par package.json), la galerie (scripts/galerie, un projet Playwright à part), les serveurs des

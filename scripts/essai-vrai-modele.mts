@@ -1,9 +1,9 @@
-#!/usr/bin/env -S npx tsx --conditions=react-server
+#!/usr/bin/env -S pnpm exec tsx --conditions=react-server
 /*
  * Test de fumée avec le VRAI modèle (environ 1 \$) : une conv de test courte traverse tout le back-end
  * (verdict, rapport, mémoire, chat) sur la base de DATABASE_URL, puis tout est effacé, même si un pas échoue. Avant une
  * mise en ligne :
- *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… npm run essai:vrai-modele
+ *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… pnpm essai:vrai-modele
  * Avec BLUSH_IA_FACTICE=1 à la place de la clé : le même parcours sur le modèle factice, sans rien payer (pour vérifier
  * le script lui-même).
  */

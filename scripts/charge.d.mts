@@ -1,6 +1,6 @@
 /*
  * Les types de scripts/charge.mjs, pour tests/unit/charge.test.ts : sans allowJs, tsc ne lit plus un .mjs.
- * Le script reste en JavaScript (tsx le lance par `npm run charge`) ; ces déclarations changent avec lui.
+ * Le script reste en JavaScript (tsx le lance par `pnpm charge`) ; ces déclarations changent avec lui.
  * tests/unit/declarations-scripts.test.ts vérifie que les deux exportent les mêmes noms.
  */
 

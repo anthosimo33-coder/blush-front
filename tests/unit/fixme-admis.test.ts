@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 
 /*
  * Un fixme (un test marqué `.fixme`) est un bug connu, que la CI ne joue pas : il ne doit pas s’oublier. Chaque fixme des tests de bout
- * en bout (tests/e2e/**\/*.spec.ts) est dans FIXME_ADMIS, avec la raison qui le garde, et `npm run todo` les liste avec
+ * en bout (tests/e2e/**\/*.spec.ts) est dans FIXME_ADMIS, avec la raison qui le garde, et `pnpm todo` les liste avec
  * les marqueurs de produit. Un nouveau fixme fait échouer ce test : on corrige le bug, ou on l’ajoute ici en le disant. Ce
- * fichier n’écrit jamais en entier l’appel, pour que `npm run todo` ne liste que les vrais.
+ * fichier n’écrit jamais en entier l’appel, pour que `pnpm todo` ne liste que les vrais.
  *
  * La liste ne fait que rétrécir : un fixme corrigé (repassé en test()) en sort. Elle est vide depuis la question incluse
  * avec le plan « rapport » (le 12 octobre 2026, tests/e2e/rapport-question.spec.ts).

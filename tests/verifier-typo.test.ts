@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { aVerifier, problemesDe, regleDesInsecables, verifier } from "../scripts/verifier-typo.mjs";
 
 /*
- * scripts/verifier-typo.mjs, lancé par `npm run check` (qui le passe sur tout le dépôt) : une espace normale avant
+ * scripts/verifier-typo.mjs, lancé par `pnpm check` (qui le passe sur tout le dépôt) : une espace normale avant
  * : ; ? ! » ou après « dans un texte affiché (chaîne, gabarit, texte du JSX), une insécable écrite autrement que {NBSP}
  * ou \u00a0, et un caractère invisible écrit en clair font échouer la vérification. Les commentaires, le code (`:root`,
  * `!important`), les messages des logs et les alertes à l’équipe ne comptent pas. Les sources ci-dessous écrivent les
@@ -15,7 +15,7 @@ import { aVerifier, problemesDe, regleDesInsecables, verifier } from "../scripts
 const ecran = (source: string) => problemesDe("src/app/Essai.tsx", source);
 
 describe("la vérification de la typographie", () => {
-  it("passe sur les fichiers que sa première version a corrigés (le dépôt entier, c’est `npm run check`)", () => {
+  it("passe sur les fichiers que sa première version a corrigés (le dépôt entier, c’est `pnpm check`)", () => {
     const corriges = [
       "src/app/v/[id]/page.tsx",
       "src/app/rapport/Partage.tsx",

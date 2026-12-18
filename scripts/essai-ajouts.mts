@@ -1,8 +1,8 @@
-#!/usr/bin/env -S npx tsx --conditions=react-server
+#!/usr/bin/env -S pnpm exec tsx --conditions=react-server
 /*
  * Des messages et un profil envoyés après l’import, avec le VRAI modèle (quelques centimes) : la réponse du chat
  * (prompt 10), puis la mise à jour de la mémoire (prompt 07), sur une mémoire déjà créée (un résultat du 07).
- *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… npm run essai:ajouts -- <résultat 07 .json> <suite .txt> [ligne de profil…]
+ *   DATABASE_URL=… BLUSH_CLE=… ANTHROPIC_API_KEY=… pnpm essai:ajouts <résultat 07 .json> <suite .txt> [ligne de profil…]
  * `suite` : la suite de leur conv, au format de l’export (les lignes d’après la fin de la conv de test). Les chemins se
  * lisent depuis le dossier où la commande est tapée ; la conv du cas, dans le banc d’essai (prompts/evals).
  */

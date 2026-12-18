@@ -6,7 +6,7 @@ import { ligneRapport } from "@/server/depot";
 import type { DonneesRapport } from "@/server/stockage/types";
 
 /*
- * Ce que partagent les essais avec le vrai modèle (scripts/essai-*.mts, `npm run essai:*`) et les tests de la chaîne
+ * Ce que partagent les essais avec le vrai modèle (scripts/essai-*.mts, `pnpm essai:*`) et les tests de la chaîne
  * (tests/chaine.test.ts) : relire en base ce qu’une lecture a laissé d’une histoire (ses tâches dans l’ordre, son
  * rapport, son coût), et des chemins de fichiers qui ne dépendent pas du dossier d’où l’on lance. Sans vitest : les
  * scripts le chargent hors des tests (tsx, avec la condition react-server de server-only).
@@ -16,7 +16,7 @@ import type { DonneesRapport } from "@/server/stockage/types";
 export const EVALS = join(import.meta.dirname, "../../prompts/evals");
 
 /**
- * Un chemin donné en argument d’un essai, lu depuis le dossier où la commande a été tapée : `npm run` se place à la
+ * Un chemin donné en argument d’un essai, lu depuis le dossier où la commande a été tapée : `pnpm` lance le script à la
  * racine du dépôt, et garde ce dossier dans INIT_CWD. Un argument manquant (`process.argv[k]`, undefined) arrête l’essai
  * en le disant : chaque script écrit son usage dans son en-tête.
  */

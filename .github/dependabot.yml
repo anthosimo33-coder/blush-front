@@ -1,11 +1,12 @@
 # Dependabot : chaque semaine, une pull request par écosystème qui regroupe les mises à jour mineures et correctives
-# (les majeures arrivent une à une, à relire). La CI de chaque pull request refait `npm run check`, le build et les tests
+# (les majeures arrivent une à une, à relire). La CI de chaque pull request refait `pnpm check`, le build et les tests
 # de bout en bout : elle lit le sous-module privé des prompts avec PROMPTS_TOKEN, qui doit aussi exister dans les secrets
 # de Dependabot (Settings › Secrets and variables › Dependabot), sinon ses pull requests échouent dès le checkout.
 # Hors d’ici : scripts/deployer (la CLI de Vercel aux versions figées, montée à la main) et le sous-module prompts/
 # (un dépôt privé, avec ses propres dépendances).
 version: 2
 updates:
+  # « npm » couvre aussi pnpm : Dependabot lit package.json et met à jour pnpm-lock.yaml
   - package-ecosystem: npm
     directory: /
     schedule:

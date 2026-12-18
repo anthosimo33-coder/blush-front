@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Avant chaque build et chaque `npm test` : les migrations de drizzle/ sont-elles cohérentes ? La production les applique
+ * Avant chaque build et chaque `pnpm test` : les migrations de drizzle/ sont-elles cohérentes ? La production les applique
  * au build (scripts/migrer.mjs), dans l’ordre du journal, et drizzle n’applique qu’une migration plus récente (`when`) que
  * la dernière passée : une migration mal rangée serait sautée sans un mot. Le build échoue plutôt.
  *   1. drizzle/meta/_journal.json : des idx qui se suivent (0, 1, 2…), des `when` strictement croissants, chaque tag
@@ -53,7 +53,7 @@ entrees.forEach((e, i) => {
 /* 2. Rien hors du journal */
 const tags = new Set(entrees.map((e) => e.tag));
 for (const f of readdirSync(DOSSIER).filter((f) => f.endsWith(".sql")))
-  if (!tags.has(f.slice(0, -4))) problemes.push(`${f} n’est pas dans le journal : drizzle ne l’appliquerait jamais (npx drizzle-kit generate la range)`);
+  if (!tags.has(f.slice(0, -4))) problemes.push(`${f} n’est pas dans le journal : drizzle ne l’appliquerait jamais (pnpm exec drizzle-kit generate la range)`);
 for (const f of readdirSync(join(DOSSIER, "meta")).filter((f) => f.endsWith("_snapshot.json")))
   if (Number(f.slice(0, 4)) >= entrees.length) problemes.push(`meta/${f} n’a pas de migration dans le journal`);
 if (problemes.length) arreter(problemes);
@@ -79,9 +79,9 @@ const manque = (() => {
     const sortie = `${gen.stdout ?? ""}${gen.stderr ?? ""}`.trim();
     const nouvelles = readdirSync(join(copie, "drizzle")).filter((f) => f.endsWith(".sql") && !existsSync(join(DOSSIER, f)));
     if (nouvelles.length)
-      return `schema.ts a changé sans sa migration : \`npm run db:generer\` l’écrit dans drizzle/. drizzle-kit generate propose :\n${nouvelles.map((f) => readFileSync(join(copie, "drizzle", f), "utf8").trim()).join("\n")}`;
+      return `schema.ts a changé sans sa migration : \`pnpm db:generer\` l’écrit dans drizzle/. drizzle-kit generate propose :\n${nouvelles.map((f) => readFileSync(join(copie, "drizzle", f), "utf8").trim()).join("\n")}`;
     if (gen.status !== 0 || !sortie.includes("No schema changes"))
-      return `drizzle-kit generate n’a pas pu comparer schema.ts aux migrations (\`npm run db:generer\` le refait) :\n${sortie || gen.error?.message || "aucune sortie"}`;
+      return `drizzle-kit generate n’a pas pu comparer schema.ts aux migrations (\`pnpm db:generer\` le refait) :\n${sortie || gen.error?.message || "aucune sortie"}`;
     return null;
   } finally {
     rmSync(copie, { recursive: true, force: true });

@@ -2,6 +2,7 @@
   "name": "front",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.16.1",
   "engines": {
     "node": "24.x"
   },
@@ -18,8 +19,8 @@
     "pretest": "node scripts/prompts.mjs && node scripts/verifier-migrations.mjs",
     "test": "node scripts/file-d-attente.mjs -- vitest run",
     "test:unit": "node scripts/prompts.mjs && vitest run --project unit --project client",
-    "check": "node scripts/file-d-attente.mjs -- npm run check:suite --",
-    "check:suite": "node scripts/prompts.mjs && node scripts/verifier-migrations.mjs && next typegen && tsc --noEmit && eslint . --max-warnings 0 && prettier --check . && node scripts/verifier-typo.mjs && npm run mort && vitest run --coverage",
+    "check": "node scripts/file-d-attente.mjs -- pnpm run check:suite",
+    "check:suite": "node scripts/prompts.mjs && node scripts/verifier-migrations.mjs && next typegen && tsc --noEmit && eslint . --max-warnings 0 && prettier --check . && node scripts/verifier-typo.mjs && pnpm run mort && vitest run --coverage",
     "mort": "knip --no-progress",
     "couverture": "node scripts/prompts.mjs && node scripts/file-d-attente.mjs -- vitest run --coverage",
     "forme": "prettier --check .",
@@ -79,10 +80,5 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "4.1.11"
-  },
-  "overrides": {
-    "@esbuild-kit/core-utils": {
-      "esbuild": "0.25.12"
-    }
   }
 }

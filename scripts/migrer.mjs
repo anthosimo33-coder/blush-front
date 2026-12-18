@@ -8,11 +8,11 @@
  * build raté ne touche donc jamais la base, et la base n’est en avance sur la version en ligne que le temps de l’envoi et
  * de la promotion (BACKEND.md, « Les migrations »). L’URL de la base n’existe que dans Vercel : on n’a jamais besoin de
  * la voir. Seulement en production (VERCEL_ENV=production, S-45) : une prévisualisation ne touche jamais la base, même si
- * elle en avait l’URL. Ailleurs, rien à faire : en local, c’est `npm run dev` qui migre la base (scripts/developper.mjs).
+ * elle en avait l’URL. Ailleurs, rien à faire : en local, c’est `pnpm dev` qui migre la base (scripts/developper.mjs).
  *
  * Puis les rattrapages de données (rattraper, scripts/base.mjs : les testeurs de la bêta), qui se rejouent sans effet.
  *
- * `npm run db:migrer` (`--ici`) : la base de DATABASE_URL (par défaut blush_dev sur ce poste), à la main, avec la même
+ * `pnpm db:migrer` (`--ici`) : la base de DATABASE_URL (par défaut blush_dev sur ce poste), à la main, avec la même
  * garde.
  */
 import { readFileSync } from "node:fs";

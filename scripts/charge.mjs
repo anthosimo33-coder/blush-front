@@ -1,7 +1,7 @@
-#!/usr/bin/env -S npx tsx
+#!/usr/bin/env -S pnpm exec tsx
 /*
- * Le test de charge (`npm run charge`, README « Le test de charge ») : N parcours complets en même temps, contre le build
- * de production servi en local, comme les tests de bout en bout (`npm run e2e:build`, puis tests/e2e/serveur.mjs : une
+ * Le test de charge (`pnpm charge`, README « Le test de charge ») : N parcours complets en même temps, contre le build
+ * de production servi en local, comme les tests de bout en bout (`pnpm e2e:build`, puis tests/e2e/serveur.mjs : une
  * base neuve, le modèle factice, le faux Whop, la boîte à mails des tests, les clés de test du CAPTCHA). Chaque parcours,
  * par les routes /api que l’appli appelle elle-même, avec ses cookies et son adresse IP :
  *   le laissez-passer du CAPTCHA → l’import d’une conv inventée (la case cochée) → le code, lu dans la boîte à mails →
@@ -13,8 +13,8 @@
  * jusqu’à la base (relaisLent) ; --rejeu poste chaque webhook deux fois en même temps. La mesure d’avant l’ouverture :
  * docs/charge.md. À la fin, il efface les comptes créés (DELETE /api/compte, la vraie
  * suppression), arrête le serveur et efface sa base ; le rapport s’écrit en markdown (test-results/charge, hors du dépôt).
- *   npm run e2e:build && npm run charge -- --parcours 20 --montee 10
- *   npm run charge -- --parcours 50 --duree 300      50 parcours à la fois pendant 5 minutes (un parcours fini en relance un)
+ *   pnpm e2e:build && pnpm charge --parcours 20 --montee 10
+ *   pnpm charge --parcours 50 --duree 300      50 parcours à la fois pendant 5 minutes (un parcours fini en relance un)
  * E2E_PORT (3460 par défaut) et E2E_DB (blush_e2e_charge) : le port du serveur et sa base, comme pour les tests.
  * Ctrl-C arrête proprement (le rapport de ce qui a été mesuré, le nettoyage) ; un second Ctrl-C coupe tout.
  * Le modèle est factice : ce test mesure le serveur et la base, jamais l’IA ; ni Vercel ni Neon (README).
@@ -41,7 +41,7 @@ const BULLES_DU_RAPPORT = CATALOGUE.rapport.bulles;
 /** Les réglages par défaut : une fumée (quelques parcours) plutôt qu’une vraie mesure. */
 const DEFAUTS = { parcours: 5, montee: 0, duree: 0, messages: 3, delai: 30, sondage: 1000, lente: 100, releve: 100, latence: 0, rejeu: false, garder: false, sortie: "" };
 
-const AIDE = `usage : npm run charge -- [options]
+const AIDE = `usage : pnpm charge [options]
   --parcours N    parcours en même temps (${DEFAUTS.parcours})
   --montee S      la montée en charge : les N premiers parcours partent étalés sur S secondes (${DEFAUTS.montee})
   --duree S       pendant S secondes, chaque parcours fini en relance un (0 : chacun une fois) (${DEFAUTS.duree})
@@ -616,7 +616,7 @@ async function main() {
   for (;;) {
     if (serveurFini) {
       console.error(journalServeur.slice(-15).join("\n"));
-      console.error("✗ le serveur s’est arrêté au démarrage (le build : `npm run e2e:build` ; Postgres est-il lancé ?)");
+      console.error("✗ le serveur s’est arrêté au démarrage (le build : `pnpm e2e:build` ; Postgres est-il lancé ?)");
       process.exit(1);
     }
     const ok = await fetch(URL_APPLI, { signal: AbortSignal.timeout(5000) }).then(

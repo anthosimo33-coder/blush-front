@@ -332,7 +332,7 @@ const eslintConfig = defineConfig([
     // Les résultats des tests de bout en bout (le rapport HTML de Playwright embarque son propre code).
     "test-results/**",
     "playwright-report*/**",
-    // La couverture (npm run couverture : son rapport HTML), et les dossiers de travail des agents (.claude/worktrees :
+    // La couverture (pnpm couverture : son rapport HTML), et les dossiers de travail des agents (.claude/worktrees :
     // d’autres branches, d’autres sessions), jamais vérifiés d’ici.
     "coverage/**",
     ".claude/**",

@@ -56,7 +56,7 @@ import { STATES } from "./screens.mjs";
  * boîte à mails) ; chaque état prépare son propre compte par les routes /api et les aides des tests (tests/e2e/aide),
  * puis la page est capturée dans .galerie/img, avec sa fiche dans .galerie/etats (lue par capture.mjs, qui assemble
  * la page de la galerie).
- *   npm run e2e:build && npm run galerie
+ *   pnpm e2e:build && pnpm galerie
  */
 
 /** Le dossier de la galerie (ignoré par git). */
