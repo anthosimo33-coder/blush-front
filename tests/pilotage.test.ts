@@ -10,7 +10,7 @@ import { definirPronomAutre, importer } from "@/server/histoires";
 import { purger } from "@/server/purge";
 import { compterUnClicDeMail, HAUT } from "@/server/compteurs";
 import { CLES_DES_MAILS } from "@/server/sequences";
-import { statsAdmin, type Genres } from "@/server/stats";
+import { statsAdmin, type Genres, type Pilotage } from "@/server/stats";
 import { attendreLePaiement } from "@/server/taches";
 import { aujourdhuiParis } from "@/server/temps";
 import { noterAchatAuFil, noterAuFil, noterJalon, noterLaSourceDuCompte, noterSigne, visiteDeLaConnexion } from "@/server/visites";
@@ -144,6 +144,53 @@ describe("les jalons du tunnel (POST /api/jalon)", () => {
     /* Les applis dans l’ordre de leur liste, seulement celles qui ont du monde */
     expect(apres.applis).toEqual(CLES_DES_APPLIS.filter((a) => apres.applis.includes(a)));
     expect(apres.applis).toEqual(expect.arrayContaining(["whatsapp", "autre"]));
+  });
+
+  it("l’import source par source, étape par étape ; les visites de Facebook venues de hors de France à part", async () => {
+    const ETAPES = ["ouvrentLeChoix", "choisissentLAppli", "choisissentLeFichier", "importent", "comptes", "paywall"] as const;
+    const lire = async () => {
+      const p = (await statsAdmin(1)).pilotage;
+      const de = (source: string) => p.sources.find((l) => l.source === source);
+      return { visiteurs: p.visiteurs.valeur, facebook: de("facebook"), tiktok: de("tiktok") };
+    };
+    const ecart = (apres?: Pilotage["sources"][number], avant?: Pilotage["sources"][number]) =>
+      Object.fromEntries((["visiteurs", "horsDeFrance", ...ETAPES] as const).map((k) => [k, (apres?.[k] ?? 0) - (avant?.[k] ?? 0)]));
+    const visite = (ip: string, utm: string, pays?: string) =>
+      noterSigne(requete(ip, SAFARI, pays ? { "x-vercel-ip-country": pays } : {}), { onglet: randomUUID(), etape: "accueil", premier: true, utm });
+    const avant = await lire();
+    /* Une pub de Meta vue en France : jusqu’à la conv importée */
+    const enFrance = ipNeuve();
+    await visite(enFrance, "facebook", "FR");
+    for (const j of ["commencer", "appli", "fichier", "importee"]) await jalon(enFrance, { jalon: j, appli: "whatsapp" });
+    /* Un robot de Meta, aux États-Unis : il ouvre même le choix de l’appli, et ne compte nulle part dans Facebook */
+    const robot = ipNeuve();
+    await visite(robot, "facebook", "US");
+    await jalon(robot, { jalon: "commencer" });
+    /* Un pays inconnu reste dans les visiteurs ; hors de France, une autre source aussi */
+    await visite(ipNeuve(), "facebook");
+    const tiktokEnBelgique = ipNeuve();
+    await visite(tiktokEnBelgique, "tiktok", "BE");
+    await jalon(tiktokEnBelgique, { jalon: "commencer" });
+    const apres = await lire();
+
+    expect(ecart(apres.facebook, avant.facebook)).toEqual({
+      visiteurs: 2,
+      horsDeFrance: 1,
+      ouvrentLeChoix: 1,
+      choisissentLAppli: 1,
+      choisissentLeFichier: 1,
+      importent: 1,
+      comptes: 0,
+      paywall: 0,
+    });
+    expect(ecart(apres.tiktok, avant.tiktok)).toMatchObject({ visiteurs: 1, horsDeFrance: 0, ouvrentLeChoix: 1, choisissentLAppli: 0 });
+    /* Les visiteurs de la période, eux, comptent toutes les visites */
+    expect(apres.visiteurs - avant.visiteurs).toBe(4);
+    const pays = await db()
+      .select({ pays: schema.visites.pays })
+      .from(schema.visites)
+      .where(and(eq(schema.visites.jour, aujourdhuiParis().iso), eq(schema.visites.source, "facebook"), inArray(schema.visites.pays, ["FR", "US"])));
+    expect(pays.length).toBeGreaterThanOrEqual(2);
   });
 
   it("refuse un jalon inconnu, et ignore le mode tournage sans le dire", async () => {

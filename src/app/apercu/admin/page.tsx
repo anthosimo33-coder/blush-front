@@ -28,6 +28,10 @@ function avecUnCanalSansVente(s: StatsAdmin): StatsAdmin {
   const facebook = {
     source: "facebook" as const,
     visiteurs: enPlus,
+    horsDeFrance: Math.round(enPlus * 0.5),
+    ouvrentLeChoix: Math.round(enPlus * 0.4),
+    choisissentLAppli: Math.round(enPlus * 0.2),
+    choisissentLeFichier: Math.round(enPlus * 0.08),
     importent: Math.round(enPlus * 0.05),
     comptes: Math.round(enPlus * 0.03),
     paywall: Math.round(enPlus * 0.03),

@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import type { AppliHote } from "@/lib/navigateur-integre";
 import type { AppKind, ExportApp, Guess } from "@/types";
 
 /* Les textes du parcours : les applis de l’import, « Qui es-tu ? », les étapes de l’export, celles de la lecture. */
@@ -17,10 +18,12 @@ export const TUILES_IMPORT: readonly TuileImport[] = [
   /* Instagram passe par son export (la lecture des captures arrive ensuite) */
   { app: "instagram", title: "Instagram", subtitle: "Export de tes messages", href: "/importer/export?app=instagram" },
   /*
-   * Des captures de n’importe quelle appli : Hinge et Tinder y passent, et qui n’a pas d’export Instagram ou WhatsApp
-   * aussi (à la place des tuiles Hinge et « Autre appli », 22 octobre ; « Captures ou vidéo » jusqu’au 3 novembre)
+   * Des captures de n’importe quelle appli : les applis de rencontre y passent, et qui n’a pas d’export Instagram ou
+   * WhatsApp aussi (à la place des tuiles Hinge et « Autre appli », 22 octobre ; « Captures ou vidéo » jusqu’au
+   * 3 novembre). Le sous-titre ne nomme plus d’appli de rencontre (18 décembre 2026) : les pubs Meta n’en parlent jamais,
+   * et leurs visiteurs se parlent surtout par SMS ou Messenger
    */
-  { app: "autre", title: "Captures d’écran", subtitle: "Hinge, Tinder… toutes les applis", href: "/importer/captures?app=autre" },
+  { app: "autre", title: "Captures d’écran", subtitle: "SMS, Messenger… toutes les applis", href: "/importer/captures?app=autre" },
 ];
 
 /** Les tuiles de la feuille « Ajoute un morceau » : les mêmes, vers les mêmes écrans, en mode ajout (`mode=ajout`). */
@@ -93,6 +96,18 @@ export const EXPORT_STEPS = {
     steps: { all: ETAPES_INSTAGRAM, ios: ETAPES_INSTAGRAM, android: ETAPES_INSTAGRAM },
   },
 } as const satisfies Record<ExportApp, unknown>;
+
+/** Le bouton de l’écran de l’export qui ouvre le choix du fichier (ExportScreen), cité par sa dernière étape. */
+export const BOUTON_DU_FICHIER = "Choisir le fichier enregistré";
+
+/**
+ * La dernière étape de l’export WhatsApp quand la page tourne dans le navigateur d’une appli de Meta (les visiteurs des
+ * pubs, un lien reçu dans Messenger ou sur Instagram) : revenir dans cette appli, où la page est restée, puis choisir le
+ * fichier. Jamais vers Safari ou Chrome : l’adresse n’a plus l’utm de la pub, la page y compterait une autre visite,
+ * « Direct », et Meta ne relierait plus l’achat à sa pub. Pas pour Instagram : son fichier met des heures à arriver.
+ * 18 décembre 2026, la correction 3 du rapport sur l’import des visiteurs des pubs Meta.
+ */
+export const etapeDuRetour = (appli: AppliHote) => `Reviens dans ${appli}\u00a0: cette page reste ouverte, puis touche «\u00a0${BOUTON_DU_FICHIER}\u00a0»`;
 
 /**
  * La vidéo qui montre l’export, par appli : son adresse (un fichier de public/, « /videos/export-whatsapp.mp4 », son

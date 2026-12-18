@@ -36,7 +36,7 @@ test("captures : choisir, en ajouter, en retirer ; la grille les numérote et en
 
   await test.step("la tuile « Captures d’écran » mène aux captures", async () => {
     await page.goto("/commencer");
-    await page.getByRole("link", { name: "Captures d’écran Hinge, Tinder… toutes les applis" }).click();
+    await page.getByRole("link", { name: "Captures d’écran SMS, Messenger… toutes les applis" }).click();
     await expect(page).toHaveURL(/\/importer\/captures\?app=autre$/);
     await expect(page.getByRole("heading", { level: 1, name: "Choisis tes captures." })).toBeVisible();
   });
@@ -174,7 +174,7 @@ test("captures seules, jusqu’au rapport : BLUSH les lit, « Qui es-tu ? » dem
 
   await test.step("« Captures d’écran » : trois captures, lues au clic sur Continuer", async () => {
     await page.goto("/commencer");
-    await page.getByRole("link", { name: "Captures d’écran Hinge, Tinder… toutes les applis" }).click();
+    await page.getByRole("link", { name: "Captures d’écran SMS, Messenger… toutes les applis" }).click();
     await expect(page).toHaveURL(/\/importer\/captures\?app=autre$/);
     await choisirFichier(page, capturesPng(testInfo, 3), "Choisir mes captures");
     await expect(page.getByText("3 captures prêtes")).toBeVisible();

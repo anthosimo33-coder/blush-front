@@ -1,0 +1,1 @@
+ALTER TABLE "visites" ADD COLUMN "pays" text;
