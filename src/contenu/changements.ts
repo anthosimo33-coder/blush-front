@@ -28,4 +28,8 @@ export const CHANGEMENTS: readonly Changement[] = [
     le: "2026-12-12",
     quoi: "Landing et paywall\u00a0: le haut «\u00a0Montre son message à BLUSH\u00a0» (le geste des pubs), «\u00a0sans abonnement\u00a0», et les réponses du chat sous le bouton du paywall",
   },
+  {
+    le: "2026-12-18",
+    quoi: "Import\u00a0: l’effort et toutes les applis dits dès l’accueil, le retour dans Facebook ou Instagram après l’export, et l’attente d’Instagram avec les captures en attendant",
+  },
 ];

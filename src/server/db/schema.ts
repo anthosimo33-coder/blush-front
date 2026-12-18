@@ -910,6 +910,12 @@ export const visites = pgTable(
      * (« /v/:id »). null : une visite d’avant qu’on la note (le 3 novembre 2026).
      */
     arrivee: text("arrivee"),
+    /**
+     * Le pays de sa connexion (lieuDe, deux lettres : « FR »), pour ranger à part les visites des pubs de Meta venues
+     * de hors de France, ses robots (src/server/stats.ts, HORS_DE_FRANCE). null : inconnu, ou une visite d’avant
+     * qu’on le note (le 18 décembre 2026).
+     */
+    pays: text("pays"),
     arriveLe: quand("arrive_le").notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.jour, t.empreinte] }), index("visites_arrive_idx").on(t.arriveLe)],

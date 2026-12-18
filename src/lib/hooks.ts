@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { basDePage } from "@/lib/defilement";
+import { appliHoteDe, type AppliHote } from "@/lib/navigateur-integre";
 import type { Repere } from "@/lib/repere";
 import { play } from "@/lib/sound";
 
@@ -38,6 +39,19 @@ export function useDevice(): Device {
     () => () => {},
     appareil,
     () => "other",
+  );
+}
+
+/**
+ * L’appli de Meta dont le navigateur intégré affiche la page (appliHoteDe), ou null. Le serveur ne la connaît pas
+ * (null) : comme useDevice, une page chargée en entier la montre après l’hydratation, une page ouverte depuis une autre
+ * dès son premier rendu.
+ */
+export function useAppliHote(): AppliHote | null {
+  return useSyncExternalStore(
+    () => () => {},
+    () => appliHoteDe(navigator.userAgent),
+    () => null,
   );
 }
 

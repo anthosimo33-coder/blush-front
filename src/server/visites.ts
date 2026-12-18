@@ -239,7 +239,7 @@ export async function noterSigne(req: Request, signe: Signe): Promise<void> {
         ...lieu,
       })
       .onConflictDoUpdate({ target: [p.onglet, p.minute], set: { vuLe: sql`now()`, etape: signe.etape } }),
-    signe.premier ? compterLaVisite(req, { source, arrivee: signe.arrivee ? arriveeDe(signe.arrivee) : null }, lieu.ville) : null,
+    signe.premier ? compterLaVisite(req, { source, arrivee: signe.arrivee ? arriveeDe(signe.arrivee) : null }, lieu) : null,
   ]);
 }
 
@@ -273,11 +273,11 @@ export async function noterJalon(req: Request, jalon: Jalon, appli?: AppKind): P
 /** D’où vient une visite, et sa page d’arrivée (null : une visite d’avant qu’on la note, le 3 novembre 2026). */
 type Venue = { source: SourceVisite; arrivee: string | null };
 
-/** Compte la visite du jour de cette connexion, une fois ; la première du jour va au fil. */
-async function compterLaVisite(req: Request, { source, arrivee }: Venue, ville: string | null): Promise<void> {
+/** Compte la visite du jour de cette connexion, une fois, avec son pays ; la première du jour va au fil, avec sa ville. */
+async function compterLaVisite(req: Request, { source, arrivee }: Venue, { ville, pays }: Lieu): Promise<void> {
   const jour = aujourdhuiParis().iso;
   const empreinte = await empreinteDe(req, jour);
-  const nouvelle = await db().insert(schema.visites).values({ jour, empreinte, source, arrivee }).onConflictDoNothing().returning({ jour: schema.visites.jour });
+  const nouvelle = await db().insert(schema.visites).values({ jour, empreinte, source, arrivee, pays }).onConflictDoNothing().returning({ jour: schema.visites.jour });
   if (nouvelle.length) await db().insert(schema.filDirect).values({ genre: "arrivee", ville, source });
 }
 

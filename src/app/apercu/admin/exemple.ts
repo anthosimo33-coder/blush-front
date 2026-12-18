@@ -58,6 +58,20 @@ function casesDe(jours: Periode, suivi: boolean): CaseDuPilotage[] {
 }
 
 const somme = <T>(xs: readonly T[], f: (x: T) => number) => xs.reduce((t, x) => t + f(x), 0);
+/** La ligne des acheteurs d’avant le suivi des visites : sans source, ni visiteurs, ni étapes. */
+const avantLeSuiviVide = (): Pilotage["sources"][number] => ({
+  source: null,
+  visiteurs: 0,
+  horsDeFrance: 0,
+  ouvrentLeChoix: 0,
+  choisissentLAppli: 0,
+  choisissentLeFichier: 0,
+  importent: 0,
+  comptes: 0,
+  paywall: 0,
+  acheteurs: 0,
+  centimes: 0,
+});
 
 /* ———— Une période choisie au calendrier ———— */
 
@@ -217,35 +231,43 @@ function pilotageDe(jours: Periode, { calme = false, suivi = true }: Variante, p
     ["assistants", 0.004, 0.04],
   ];
   const avantLeSuivi = jours === 1 ? 0 : 2;
-  /* Le tunnel d’une source : un sixième de ses visiteurs importe, sept sur dix d’entre eux créent leur compte, presque tous voient le paywall */
+  /*
+   * Le tunnel d’une source : quatre visiteurs sur dix ouvrent le choix de l’appli, trois la choisissent, un sur cinq son
+   * fichier, un sixième importe, sept sur dix d’entre eux créent leur compte, presque tous voient le paywall
+   */
   const tunnelDe = (v: number, a: number) => {
     const importent = Math.max(a, Math.round(v * 0.17));
     const comptes = Math.max(a, Math.round(importent * 0.72));
-    return { importent, comptes, paywall: Math.max(a, Math.round(comptes * 0.95)) };
+    return {
+      ouvrentLeChoix: Math.max(importent, Math.round(v * 0.42)),
+      choisissentLAppli: Math.max(importent, Math.round(v * 0.3)),
+      choisissentLeFichier: Math.max(importent, Math.round(v * 0.22)),
+      importent,
+      comptes,
+      paywall: Math.max(a, Math.round(comptes * 0.95)),
+    };
   };
+  /* Des visites de Facebook venues de hors de France, ses robots : à peu près une sur deux, comme en décembre 2026 */
   const autres = parts.map(([source, part, taux]) => {
     const v = Math.round(visiteurs * part);
     const a = Math.round(v * taux);
-    return { source, visiteurs: v, ...tunnelDe(v, a), acheteurs: a, centimes: a * 1650 };
+    return { source, visiteurs: v, horsDeFrance: source === "facebook" ? Math.round(v * 0.5) : 0, ...tunnelDe(v, a), acheteurs: a, centimes: a * 1650 };
   });
   const visiteursTiktok = visiteurs - somme(autres, (s) => s.visiteurs);
   const acheteursTiktok = acheteurs - avantLeSuivi - somme(autres, (s) => s.acheteurs);
   const tiktok = {
     source: "tiktok" as const,
     visiteurs: visiteursTiktok,
+    horsDeFrance: 0,
     ...tunnelDe(visiteursTiktok, acheteursTiktok),
     acheteurs: acheteursTiktok,
     centimes: 0,
   };
   tiktok.centimes = paye - avantLeSuivi * 1990 - somme(autres, (s) => s.centimes);
   /* Sans visites comptées, aucun compte n’a de source : tous les acheteurs sont « avant le suivi » */
-  const sources = suivi
-    ? [
-        tiktok,
-        ...autres,
-        ...(avantLeSuivi ? [{ source: null, visiteurs: 0, importent: 0, comptes: 0, paywall: 0, acheteurs: avantLeSuivi, centimes: avantLeSuivi * 1990 }] : []),
-      ].sort((a, b) => b.centimes - a.centimes)
-    : [{ source: null, visiteurs: 0, importent: 0, comptes: 0, paywall: 0, acheteurs, centimes: paye }];
+  const sources: Pilotage["sources"] = suivi
+    ? [tiktok, ...autres, ...(avantLeSuivi ? [{ ...avantLeSuiviVide(), acheteurs: avantLeSuivi, centimes: avantLeSuivi * 1990 }] : [])].sort((a, b) => b.centimes - a.centimes)
+    : [{ ...avantLeSuiviVide(), acheteurs, centimes: paye }];
   const arrivees = arriveesDe({ visiteurs, acheteurs, paye, avantLeSuivi: suivi ? avantLeSuivi : acheteurs, suivi });
   /* Ce qui se vend : Premium, le rapport et la suite à leur prix, les bulles prennent le reste */
   const premium = Math.round(acheteurs * 0.52);
@@ -705,7 +727,7 @@ export function navigateursDExemple({ calme = false }: { calme?: boolean } = {})
       : [
           {
             etape: "import",
-            cible: "a /importer/captures «\u00a0Captures d’écran Hinge, Tinder…\u00a0»",
+            cible: "a /importer/captures «\u00a0Captures d’écran SMS, Messenger…\u00a0»",
             fois: 9,
             p75: 640,
             attente: 410,

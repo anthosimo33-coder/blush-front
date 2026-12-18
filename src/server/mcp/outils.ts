@@ -53,7 +53,7 @@ export const OUTILS: readonly OutilMcp[] = [
     name: "pilotage",
     title: "Pilotage",
     description:
-      "L’écran principal de /admin sur la période : « À regarder » (ce qui coince, les bonnes nouvelles), le chiffre d’affaires net (payé − remboursé − contesté), les visiteurs, les acheteurs, le taux d’achat, le revenu par acheteur (toutes les ventes sont celles des vrais clients : les achats de l’équipe, du tournage et des invités sont retirés, et dits à côté), la dépense de l’IA en deux (celle du produit, les clients et les prospects ; celle des tests, l’équipe et le tournage ; puis l’offert aux invités et le non classé) et la marge produit (les ventes des vrais clients face à l’IA du produit, cible comprise, et au pire : le non classé compté dans le produit), la note des rapports écrits (« Oui, grave », « Bof » et ses raisons, les avis laissés), le tunnel visiteurs → imports → paywall → acheteurs → racheteurs et sa plus grosse fuite, qui importe (des filles ou des garçons, sur un garçon ou une fille, et le taux d’achat de chacun), les sources (Google, autres moteurs, assistants IA, mail, réseaux dont Facebook, verdicts partagés, direct… : leurs visiteurs, ceux qui importent, créent leur compte et voient le paywall le jour de leur visite, et leurs acheteurs), les pages d’arrivée (la première page vue, par groupe : landing, guides et lexique, verdicts partagés, parrainage, pages légales, autres ; avec leurs chemins nettoyés, sans requête ni identifiant), ce qui se vend, et la santé. Chaque chiffre avec celui de la période d’avant. À appeler en premier.",
+      "L’écran principal de /admin sur la période : « À regarder » (ce qui coince, les bonnes nouvelles), le chiffre d’affaires net (payé − remboursé − contesté), les visiteurs, les acheteurs, le taux d’achat, le revenu par acheteur (toutes les ventes sont celles des vrais clients : les achats de l’équipe, du tournage et des invités sont retirés, et dits à côté), la dépense de l’IA en deux (celle du produit, les clients et les prospects ; celle des tests, l’équipe et le tournage ; puis l’offert aux invités et le non classé) et la marge produit (les ventes des vrais clients face à l’IA du produit, cible comprise, et au pire : le non classé compté dans le produit), la note des rapports écrits (« Oui, grave », « Bof » et ses raisons, les avis laissés), le tunnel visiteurs → imports → paywall → acheteurs → racheteurs et sa plus grosse fuite, qui importe (des filles ou des garçons, sur un garçon ou une fille, et le taux d’achat de chacun), les sources (Google, autres moteurs, assistants IA, mail, réseaux dont Facebook, verdicts partagés, direct… : leurs visiteurs, ceux qui ouvrent le choix de l’appli, choisissent leur appli, choisissent leur fichier, importent, créent leur compte et voient le paywall le jour de leur visite, et leurs acheteurs ; pour Facebook, à part, ses visiteurs venus de hors de France depuis le 18 décembre 2026, surtout les robots de Meta qui vérifient les pubs, comptés ni dans ses visiteurs ni dans ses étapes), les pages d’arrivée (la première page vue, par groupe : landing, guides et lexique, verdicts partagés, parrainage, pages légales, autres ; avec leurs chemins nettoyés, sans requête ni identifiant), ce qui se vend, et la santé. Chaque chiffre avec celui de la période d’avant. À appeler en premier.",
     inputSchema: AVEC_JOURS,
   },
   {
@@ -67,7 +67,7 @@ export const OUTILS: readonly OutilMcp[] = [
     name: "tunnel",
     title: "Tunnel détaillé",
     description:
-      "Le tunnel écran par écran sur la période : les jalons de l’import (du choix de l’appli au lancement de la lecture), l’import appli par appli (WhatsApp, Instagram, iMessage, Captures d’écran : ceux qui ouvrent son écran, qui y choisissent un fichier, et le taux de passage à partir de 30 personnes, puis les convs bien reçues et les envois ratés ; iMessage et Captures d’écran disent depuis quel jour ils ne prennent plus que des captures, la vidéo de l’écran retirée de l’import), les jalons du paywall (de l’arrivée au paiement), « Qu’est-ce qui coince ? » (la question posée, et chaque réponse : trop cher, pas confiance, pas maintenant, ça a bugué), les titres du haut du paywall (vus, payés, et le jour où il a été compté la première fois, pour un titre arrivé en cours de période), les offres uniques (montrées, prises), les commandes des vrais clients (payées, échouées, en attente) et jusqu’où vont les convs importées.",
+      "Le tunnel écran par écran sur la période : les jalons de l’import (du choix de l’appli au lancement de la lecture), l’import appli par appli (WhatsApp, Instagram, iMessage, Captures d’écran : ceux qui ouvrent son écran, qui y choisissent un fichier, et le taux de passage à partir de 30 personnes, puis les convs bien reçues et les envois ratés ; iMessage et Captures d’écran disent depuis quel jour ils ne prennent plus que des captures, la vidéo de l’écran retirée de l’import), l’import source par source (Facebook, TikTok, Instagram… : visiteurs, ceux qui ouvrent le choix de l’appli, choisissent leur appli, choisissent leur fichier et importent, et leur part des visiteurs ; Facebook sans ses visiteurs de hors de France, dits à part), les jalons du paywall (de l’arrivée au paiement), « Qu’est-ce qui coince ? » (la question posée, et chaque réponse : trop cher, pas confiance, pas maintenant, ça a bugué), les titres du haut du paywall (vus, payés, et le jour où il a été compté la première fois, pour un titre arrivé en cours de période), les offres uniques (montrées, prises), les commandes des vrais clients (payées, échouées, en attente) et jusqu’où vont les convs importées.",
     inputSchema: AVEC_JOURS,
   },
   {
@@ -211,6 +211,10 @@ function pilotage(s: StatsAdmin) {
     sources: p.sources.map((x) => ({
       source: nomDeLaSource(x.source),
       visiteurs: x.visiteurs,
+      ...(x.horsDeFrance > 0 && { visiteursHorsDeFrance: x.horsDeFrance }),
+      ouvrentLeChoixDeLAppli: x.ouvrentLeChoix,
+      choisissentLeurAppli: x.choisissentLAppli,
+      choisissentLeurFichier: x.choisissentLeFichier,
       importent: x.importent,
       comptesCrees: x.comptes,
       paywall: x.paywall,
@@ -291,6 +295,22 @@ function tunnel(s: StatsAdmin) {
         envoisRates: j.envoi_rate,
       };
     }),
+    /* L’import par source, chaque étape avec sa part des visiteurs de la source (sans les visites de Facebook venues de hors de France) */
+    importParSource: p.sources
+      .filter((x) => x.source !== null && x.visiteurs > 0)
+      .map((x) => {
+        const part = (n: number) => arrondi((n / x.visiteurs) * 100, 1);
+        return {
+          source: nomDeLaSource(x.source),
+          visiteurs: x.visiteurs,
+          ...(x.horsDeFrance > 0 && { visiteursHorsDeFrance: x.horsDeFrance }),
+          ouvrentLeChoixDeLAppli: x.ouvrentLeChoix,
+          choisissentLeurAppli: x.choisissentLAppli,
+          choisissentLeurFichier: x.choisissentLeFichier,
+          importent: x.importent,
+          partDesVisiteursPct: { choix: part(x.ouvrentLeChoix), appli: part(x.choisissentLAppli), fichier: part(x.choisissentLeFichier), importent: part(x.importent) },
+        };
+      }),
     paywall: JALONS_DU_PAYWALL.map(([j, nom]) => ({ etape: nom, personnes: p.jalons[j] })),
     quiCoince: {
       questionPosee: p.jalons.coince,

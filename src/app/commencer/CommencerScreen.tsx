@@ -33,7 +33,8 @@ export function CommencerScreen({ fermee = false }: { fermee?: boolean }) {
       head={
         <>
           <ScreenTitle size={34}>Vous vous parlez où{NBSP}?</ScreenTitle>
-          <Lead>On te montre comment récupérer votre conv.</Lead>
+          {/* Pourquoi on demande la conv, avant le comment (18 décembre 2026, la correction 1 de l’import des pubs Meta) */}
+          <Lead>Pour que BLUSH lise toute votre conv et s’en souvienne. On te montre comment la récupérer.</Lead>
         </>
       }
     >

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExportScreen } from "@/app/importer/export/ExportScreen";
 import { CASE_IMPORT, texteCaseImport } from "@/contenu/consentements";
@@ -78,6 +78,70 @@ describe("une nouvelle conv redemande « qui est toi »", () => {
     } finally {
       resetJourney();
     }
+  });
+});
+
+describe("le retour dans l’appli de Meta (etapeDuRetour)", () => {
+  const FACEBOOK = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/470.0.0.40.94;]";
+  /** Les étapes de la frise de l’export (pas celles du parcours, en haut de l’écran), dans l’ordre. */
+  const etapes = () => [...screen.getByText("Ouvre votre conv").closest("ol")!.children].map((li) => li.textContent);
+  /** Rend l’écran dans le navigateur d’`ua`, puis remet celui du DOM simulé, même si le cas échoue. */
+  const dans = (ua: string, rendre: () => void) => {
+    const espion = vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ua);
+    try {
+      rendre();
+    } finally {
+      espion.mockRestore();
+    }
+  };
+
+  it("dans Facebook, l’export WhatsApp finit par le retour dans Facebook, jamais vers Safari", () => {
+    dans(FACEBOOK, () => {
+      render(<ExportScreen initialApp="whatsapp" />);
+      const liste = etapes();
+      expect(liste).toHaveLength(5);
+      expect(liste.at(-1)).toBe("5Reviens dans Facebook\u00a0: cette page reste ouverte, puis touche «\u00a0Choisir le fichier enregistré\u00a0»");
+      expect(liste.join(" ")).not.toMatch(/Safari|Chrome/);
+    });
+  });
+
+  it("ni dans un vrai navigateur, ni pour Instagram (son fichier met des heures), ni en mode tournage", () => {
+    dans("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", () => {
+      render(<ExportScreen initialApp="whatsapp" />);
+      expect(etapes()).toHaveLength(4);
+    });
+    cleanup();
+    dans(FACEBOOK, () => {
+      render(<ExportScreen initialApp="instagram" />);
+      expect(document.body.textContent).not.toContain("Reviens dans");
+    });
+    cleanup();
+    dans(FACEBOOK, () => {
+      render(<ExportScreen initialApp="whatsapp" tournage />);
+      expect(etapes()).toHaveLength(4);
+    });
+  });
+});
+
+describe("l’attente d’Instagram, et les captures en attendant", () => {
+  /** Le lien vers les captures, nommé par tout son texte (l’attente, puis l’invitation). */
+  const lien = () => screen.queryByRole("link", { name: /quelques minutes à quelques heures/ });
+
+  it("sur Instagram : l’attente dite, et le lien vers ses captures ; en ajout, il garde l’ajout", () => {
+    render(<ExportScreen initialApp="instagram" />);
+    expect(lien()?.textContent).toBe("Instagram met de quelques minutes à quelques heures à préparer ton fichierPas envie d’attendre\u00a0? Commence avec des captures.");
+    expect(lien()?.getAttribute("href")).toBe("/importer/captures?app=instagram");
+    cleanup();
+    render(<ExportScreen initialApp="instagram" ajout />);
+    expect(lien()?.getAttribute("href")).toBe("/importer/captures?app=instagram&mode=ajout");
+  });
+
+  it("ni sur WhatsApp (son fichier arrive tout de suite), ni en mode tournage", () => {
+    render(<ExportScreen initialApp="whatsapp" />);
+    expect(lien()).toBeNull();
+    cleanup();
+    render(<ExportScreen initialApp="instagram" tournage />);
+    expect(lien()).toBeNull();
   });
 });
 

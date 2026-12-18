@@ -12,9 +12,9 @@
  * et le message qui la prouve, daté comme dans le chat (« Lucas · 14/03 23:02 », src/server/ecrans/messages.ts).
  * Jamais « j’ai cherché dans toute ta conv ». Elle écrit sa réponse elle-même : BLUSH ne lui écrit pas à sa place (les
  * lectrices des pubs y tenaient : « il écrit à ta place » a fait retirer « te dit quoi lui répondre » du bloc des pubs).
- * Les mots des pubs : « montre son message », « toute ta conv », « s’en souvient », « export WhatsApp ou Insta » (les
- * captures ne sont pas poussées : elles achètent 7 fois moins que l’export). Rien de leur prix : il n’est pas dans les
- * pubs non plus. La scène est inventée (celle de la pub « Le souffleur », rejouée avec un autre prénom).
+ * Les mots des pubs : « montre son message », « toute ta conv », « s’en souvient ». Les captures ne sont pas poussées
+ * (elles achètent 7 fois moins que l’export) : « toutes les applis marchent » les dit sans les nommer. Rien de leur
+ * prix : il n’est pas dans les pubs non plus. La scène est inventée (celle de la pub « Le souffleur », rejouée avec un autre prénom).
  */
 
 /** Une bulle de la conv d’exemple : la sienne (`toi`, bleue), ou celle de BLUSH, avec le message de lui qu’elle cite. */
@@ -27,9 +27,12 @@ export const HAUT_CHAT = {
   titre: "Montre son message à",
   /*
    * Le seul avis qui a tout lu (le titre de la pub « Comme une amie ») : la conv entière est la preuve, le souvenir la
-   * promesse. « export WhatsApp ou Insta » : comme le bloc des pubs, l’export d’abord
+   * promesse. Puis l’effort, dit avant le bouton (18 décembre 2026, la correction 1 du rapport sur l’import des visiteurs
+   * des pubs Meta) : « export WhatsApp ou Insta » laissait croire qu’il fallait l’une de ces deux applis, et rien ne
+   * disait le temps que ça prend. Toutes les applis (les captures, l’export Instagram), et la minute de l’export
+   * WhatsApp, le plus courant ; pas celle d’Instagram, qui prépare son fichier en quelques minutes à quelques heures
    */
-  sous: "Le seul qui a lu toute votre conv (ton export WhatsApp ou Insta), et qui s’en souvient.",
+  sous: "Le seul qui a lu toute votre conv, et qui s’en souvient. Toutes les applis marchent\u00a0: l’export WhatsApp prend 1\u00a0minute.",
 } as const;
 
 /** Les bulles, dans l’ordre où elles arrivent. */

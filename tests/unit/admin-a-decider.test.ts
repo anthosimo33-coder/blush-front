@@ -19,6 +19,10 @@ function stats(p: Partial<Pilotage> = {}): StatsAdmin {
 const canal = (source: NonNullable<Pilotage["sources"][number]["source"]>, visiteurs: number, importent: number, acheteurs: number) => ({
   source,
   visiteurs,
+  horsDeFrance: 0,
+  ouvrentLeChoix: importent,
+  choisissentLAppli: importent,
+  choisissentLeFichier: importent,
   importent,
   comptes: importent,
   paywall: importent,

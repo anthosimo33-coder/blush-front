@@ -1139,6 +1139,14 @@ function ABDeLaDerniere({ ab }: { ab: Chiffres["abDerniere"] }) {
 
 /* ———— D’où ils viennent ———— */
 
+/** Les étapes de l’import d’une source, dans l’ordre, avec leur colonne : ce que montre le tableau des sources. */
+const ETAPES_D_UNE_SOURCE = [
+  { cle: "ouvrentLeChoix", titre: "Commencent" },
+  { cle: "choisissentLAppli", titre: "Appli" },
+  { cle: "choisissentLeFichier", titre: "Fichier" },
+  { cle: "importent", titre: "Importent" },
+] as const satisfies readonly { cle: keyof Chiffres["sources"][number]; titre: string }[];
+
 export function Sources({ p }: { p: Chiffres }) {
   const meilleure = meilleureSource(p.sources)?.source;
   const maxVisiteurs = Math.max(1, ...p.sources.map((s) => s.visiteurs));
@@ -1152,7 +1160,7 @@ export function Sources({ p }: { p: Chiffres }) {
     >
       {p.sources.length ? (
         <div role="region" aria-label="Les sources, à faire défiler" tabIndex={0} className="-mx-2 mt-[18px] overflow-x-auto px-2">
-          <table className="w-full min-w-[520px] border-collapse text-left">
+          <table className="w-full min-w-[760px] border-collapse text-left">
             <caption className="sr-only">Les sources des visiteurs, classées par chiffre d’affaires</caption>
             <thead>
               <tr className="text-micro font-black uppercase tracking-[0.06em] text-grey">
@@ -1162,9 +1170,11 @@ export function Sources({ p }: { p: Chiffres }) {
                 <th scope="col" className="w-[22%] pb-2.5 pr-3 font-black">
                   Visiteurs
                 </th>
-                <th scope="col" className="pb-2.5 pr-3 text-right font-black">
-                  Importent
-                </th>
+                {ETAPES_D_UNE_SOURCE.map((e) => (
+                  <th key={e.cle} scope="col" className="pb-2.5 pr-3 text-right font-black">
+                    {e.titre}
+                  </th>
+                ))}
                 <th scope="col" className="pb-2.5 pr-3 text-right font-black">
                   Comptes
                 </th>
@@ -1179,7 +1189,6 @@ export function Sources({ p }: { p: Chiffres }) {
             <tbody>
               {p.sources.map((s) => {
                 const taux = rapport(s.acheteurs, s.visiteurs);
-                const importent = rapport(s.importent, s.visiteurs);
                 return (
                   <tr key={s.source ?? "inconnue"} className="border-t border-sep text-detail font-extrabold">
                     <th scope="row" className="py-3 pr-3 text-left font-extrabold">
@@ -1193,19 +1202,32 @@ export function Sources({ p }: { p: Chiffres }) {
                     <td className="py-3 pr-3">
                       <span className="flex items-center gap-2.5">
                         <Barre part={s.visiteurs / maxVisiteurs} couleur="var(--toi)" />
-                        <span className="min-w-[52px] text-right tabular-nums">{s.source === null ? "—" : nombre(s.visiteurs)}</span>
+                        <span className="flex min-w-[52px] flex-col items-end leading-tight tabular-nums">
+                          {s.source === null ? "—" : nombre(s.visiteurs)}
+                          {s.horsDeFrance > 0 && (
+                            <span className="whitespace-nowrap text-micro text-grey">
+                              +{NBSP}
+                              {nombre(s.horsDeFrance)} hors de France
+                            </span>
+                          )}
+                        </span>
                       </span>
                     </td>
-                    <td className="py-3 pr-3 text-right tabular-nums">
-                      {s.source === null ? (
-                        "—"
-                      ) : (
-                        <span className="flex flex-col items-end leading-tight">
-                          {nombre(s.importent)}
-                          {importent !== null && <span className="text-micro text-grey">{pourcent(importent * 100)}</span>}
-                        </span>
-                      )}
-                    </td>
+                    {ETAPES_D_UNE_SOURCE.map((e) => {
+                      const part = rapport(s[e.cle], s.visiteurs);
+                      return (
+                        <td key={e.cle} className="py-3 pr-3 text-right tabular-nums">
+                          {s.source === null ? (
+                            "—"
+                          ) : (
+                            <span className="flex flex-col items-end leading-tight">
+                              {nombre(s[e.cle])}
+                              {part !== null && <span className="text-micro text-grey">{pourcent(part * 100)}</span>}
+                            </span>
+                          )}
+                        </td>
+                      );
+                    })}
                     <td className="py-3 pr-3 text-right tabular-nums">{s.source === null ? "—" : nombre(s.comptes)}</td>
                     <td className="py-3 pr-3 text-right tabular-nums">{taux === null ? "—" : pourcent(taux * 100)}</td>
                     <td className="py-3 text-right tabular-nums">{euros(s.centimes, 0)}</td>

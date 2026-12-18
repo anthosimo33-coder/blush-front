@@ -219,12 +219,26 @@ export type Pilotage = {
    */
   jalonsParAppli: { appli: AppKind; jalons: Record<JalonParAppli, number> }[];
   /**
-   * Les sources : leurs visiteurs ; ceux qui ont importé une conv, validé leur code (le compte créé) et vu le paywall,
-   * d’après la visite du même jour et de la même empreinte que leur jalon (une connexion qui change de réseau en route
-   * se perd : un minimum) ; et les vrais clients qui ont acheté (et leur payé) d’après la source de leur compte
-   * (users.source). `source` null : les acheteurs dont le compte date d’avant le suivi des visites. Classées par payé.
+   * Les sources : leurs visiteurs ; ceux qui ont ouvert le choix de l’appli, choisi leur appli, choisi leur fichier,
+   * importé une conv, validé leur code (le compte créé) et vu le paywall, d’après la visite du même jour et de la même
+   * empreinte que leur jalon (une connexion qui change de réseau en route se perd : un minimum) ; et les vrais clients
+   * qui ont acheté (et leur payé) d’après la source de leur compte (users.source). `horsDeFrance` : les visites de
+   * Facebook venues de hors de France (HORS_DE_FRANCE), rangées à part, ni dans `visiteurs` ni dans les étapes. `source`
+   * null : les acheteurs dont le compte date d’avant le suivi des visites. Classées par payé.
    */
-  sources: { source: SourceVisite | null; visiteurs: number; importent: number; comptes: number; paywall: number; acheteurs: number; centimes: number }[];
+  sources: {
+    source: SourceVisite | null;
+    visiteurs: number;
+    horsDeFrance: number;
+    ouvrentLeChoix: number;
+    choisissentLAppli: number;
+    choisissentLeFichier: number;
+    importent: number;
+    comptes: number;
+    paywall: number;
+    acheteurs: number;
+    centimes: number;
+  }[];
   /**
    * Les pages d’arrivée, par groupe (GROUPES_D_ARRIVEE, groupeDArrivee) : leurs visiteurs (visites.arrivee), et les vrais
    * clients qui ont acheté (et leur payé) d’après la page d’arrivée de leur compte (users.arrivee), comme les sources.
@@ -762,6 +776,25 @@ function arriveesDe(visiteurs: { arrivee: string | null; n: string }[], acheteur
 }
 
 /**
+ * Une visite de Facebook venue de hors de France (la visite `v`, son pays noté depuis le 18 décembre 2026) : les pubs
+ * de Meta ne visent que la France, et ses robots, qui vérifient les pubs depuis ses centres de données (aux États-Unis
+ * surtout), passaient pour des visiteurs (un tiers des visiteurs de Facebook, du 11 au 16 décembre 2026, faisaient
+ * paraître l’import plus faible qu’il n’est). Rangée à part dans les sources (`horsDeFrance`) ; un pays inconnu reste
+ * dans les visiteurs.
+ */
+const HORS_DE_FRANCE = sql`(v.source = 'facebook' and v.pays is not null and v.pays <> 'FR')`;
+
+/** Les jalons du tunnel par source, et leur nom dans une ligne des sources (Pilotage["sources"]). */
+const ETAPES_PAR_SOURCE = {
+  commencer: "ouvrentLeChoix",
+  appli: "choisissentLAppli",
+  fichier: "choisissentLeFichier",
+  importee: "importent",
+  code: "comptes",
+  paywall: "paywall",
+} as const satisfies Partial<Record<Jalon, keyof Pilotage["sources"][number]>>;
+
+/**
  * Le pilotage de la période : l’argent, les visiteurs, le tunnel, les sources, ce qui se vend, l’IA et ce qui coince.
  * Les chiffres suivent la fenêtre des autres (fenetresDe : des jours jusqu’à maintenant, ou une période choisie) ; les
  * cases des graphiques, elles, sont des heures pleines (24 h, un seul jour) ou des jours de Paris entiers (la première
@@ -858,15 +891,25 @@ async function pilotageDe(F: ReturnType<typeof fenetresDe>): Promise<Pilotage> {
     lignes<{ jalon: Jalon; n: string }>(sql`select jalon, count(*) as n from jalons where ${W("le")} group by jalon`),
     ligne<{ depuis: string | null }>(sql`select to_char(min(jour), 'YYYY-MM-DD') as depuis from jalons`),
     lignes<{ appli: AppKind; jalon: JalonParAppli; n: string }>(sql`select appli, jalon, count(*) as n from jalons_par_appli where ${W("le")} group by appli, jalon`),
-    lignes<{ source: SourceVisite; n: string }>(sql`select source, count(*) as n from visites where ${W("arrive_le")} group by source`),
+    lignes<{ source: SourceVisite; hors: boolean; n: string }>(
+      sql`select v.source, ${HORS_DE_FRANCE} as hors, count(*) as n from visites v where ${W("v.arrive_le")} group by 1, 2`,
+    ),
     lignes<{ source: SourceVisite | null; acheteurs: string; centimes: string }>(
       sql`select u.source, count(distinct a0.user_id) as acheteurs, sum(a0.centimes) as centimes
           from achats a0 left join users u on u.id = a0.user_id where ${W("a0.paye_le")} and ${ACHAT_DU_PRODUIT} group by u.source`,
     ),
-    /* Le tunnel par source : chaque jalon rangé sous la source de la visite du même jour et de la même empreinte */
+    /*
+     * Le tunnel par source : chaque jalon rangé sous la source de la visite du même jour et de la même empreinte, sans
+     * les visites de Facebook venues de hors de France
+     */
     lignes<{ source: SourceVisite; jalon: Jalon; n: string }>(
       sql`select v.source, j.jalon, count(*) as n from jalons j join visites v on v.jour = j.jour and v.empreinte = j.empreinte
-          where ${W("j.le")} and j.jalon in ('importee', 'code', 'paywall') group by v.source, j.jalon`,
+          where ${W("j.le")} and j.jalon in ${sql.raw(
+            `(${Object.keys(ETAPES_PAR_SOURCE)
+              .map((j) => `'${j}'`)
+              .join(", ")})`,
+          )} and not ${HORS_DE_FRANCE}
+          group by v.source, j.jalon`,
     ),
     lignes<{ arrivee: string | null; n: string }>(sql`select arrivee, count(*) as n from visites where ${W("arrive_le")} group by arrivee`),
     lignes<{ arrivee: string | null; acheteurs: string; centimes: string }>(
@@ -1011,11 +1054,24 @@ async function pilotageDe(F: ReturnType<typeof fenetresDe>): Promise<Pilotage> {
 
   const m = (c: unknown) => n(c);
   const net = { valeur: m(argent.payes_c) - m(argent.remb_c) - m(argent.cont_c), avant: m(argent.payes_av_c) - m(argent.remb_av_c) - m(argent.cont_av_c) };
-  const parSource = new Map<SourceVisite | null, { visiteurs: number; importent: number; comptes: number; paywall: number; acheteurs: number; centimes: number }>();
+  const parSource = new Map<SourceVisite | null, Omit<Pilotage["sources"][number], "source">>();
   const ligneDe = (source: SourceVisite | null) =>
-    parSource.get(source) ?? parSource.set(source, { visiteurs: 0, importent: 0, comptes: 0, paywall: 0, acheteurs: 0, centimes: 0 }).get(source)!;
-  for (const v of visiteursParSource) ligneDe(v.source).visiteurs = n(v.n);
-  const ETAPES_PAR_SOURCE = { importee: "importent", code: "comptes", paywall: "paywall" } as const;
+    parSource.get(source) ??
+    parSource
+      .set(source, {
+        visiteurs: 0,
+        horsDeFrance: 0,
+        ouvrentLeChoix: 0,
+        choisissentLAppli: 0,
+        choisissentLeFichier: 0,
+        importent: 0,
+        comptes: 0,
+        paywall: 0,
+        acheteurs: 0,
+        centimes: 0,
+      })
+      .get(source)!;
+  for (const v of visiteursParSource) ligneDe(v.source)[v.hors ? "horsDeFrance" : "visiteurs"] = n(v.n);
   for (const j of jalonsParSource) if (j.jalon in ETAPES_PAR_SOURCE) ligneDe(j.source)[ETAPES_PAR_SOURCE[j.jalon as keyof typeof ETAPES_PAR_SOURCE]] = n(j.n);
   for (const a of achatsParSource) Object.assign(ligneDe(a.source), { acheteurs: n(a.acheteurs), centimes: n(a.centimes) });
   const groupes = new Map(GROUPES_D_OFFRES.map((g) => [g, { n: 0, centimes: 0 }]));

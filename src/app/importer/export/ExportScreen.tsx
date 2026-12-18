@@ -1,17 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { NBSP } from "@/lib/format";
-import { useDevice, useFilePicker } from "@/lib/hooks";
+import { useAppliHote, useDevice, useFilePicker } from "@/lib/hooks";
 import { marquerJalon, useJalon } from "@/lib/jalons";
 import { ACCEPT_EXPORT } from "@/lib/limites";
 import { useMonte } from "@/lib/useMonte";
 import { codeDe, erreurDeParcours, messageErreur } from "@/lib/messages-erreur";
 import { importerLaConvDuTournage, prechargerExport, uploadExport } from "@/services/api";
 import { CASE_IMPORT } from "@/contenu/consentements";
-import { EXPORT_STEPS, imageDeLaVideo, VIDEOS_EXPORT } from "@/contenu/parcours";
+import { BOUTON_DU_FICHIER, etapeDuRetour, EXPORT_STEPS, imageDeLaVideo, VIDEOS_EXPORT } from "@/contenu/parcours";
 import { MentionImport, useAccord } from "@/components/juridique/cases";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -45,6 +46,7 @@ const LECTURE_DU_TOURNAGE_MS = 1600;
 export function ExportScreen({ initialApp, tournage = false, ajout = false }: { initialApp: ExportApp; tournage?: boolean; ajout?: boolean }) {
   const router = useRouter();
   const device = useDevice();
+  const appliHote = useAppliHote();
   const picker = useFilePicker();
   const [app, setApp] = useState<ExportApp>(initialApp);
   const [video, setVideo] = useState(false);
@@ -75,7 +77,12 @@ export function ExportScreen({ initialApp, tournage = false, ajout = false }: { 
   const data = EXPORT_STEPS[app];
   /* La vidéo de l’export de cette appli : sans elle, ni bouton ni feuille */
   const adresseVideo = VIDEOS_EXPORT[app];
-  const steps = device === "ios" ? data.steps.ios : device === "android" ? data.steps.android : data.steps.all;
+  const etapes = device === "ios" ? data.steps.ios : device === "android" ? data.steps.android : data.steps.all;
+  /*
+   * Dans le navigateur de Facebook, Messenger ou Instagram, l’export WhatsApp finit par le retour dans cette appli
+   * (etapeDuRetour). Pas en mode tournage : l’écran filmé reste celui de tout le monde
+   */
+  const steps = app === "whatsapp" && appliHote && !tournage ? [...etapes, etapeDuRetour(appliHote)] : etapes;
 
   /* La conv est partie : « Qui es-tu ? » vient après l’écran qui dit ce qu’on a reçu */
   const suite = (fichier: string) => {
@@ -193,7 +200,7 @@ export function ExportScreen({ initialApp, tournage = false, ajout = false }: { 
                 </span>
               </span>
             ) : (
-              "Choisir le fichier enregistré"
+              BOUTON_DU_FICHIER
             )}
           </Button>
           <FileInput inputRef={picker.ref} accept={ACCEPT_EXPORT} onFiles={(f) => void onFiles(f)} label="Fichier de la conversation exportée" />
@@ -240,6 +247,27 @@ export function ExportScreen({ initialApp, tournage = false, ajout = false }: { 
         </div>
         <StepTimeline steps={[...steps]} className="w-full lg:flex-1 lg:pt-2" />
       </div>
+
+      {/*
+       * L’attente d’Instagram, dite avant qu’elles partent (le 18 décembre 2026) : son fichier met de quelques minutes à
+       * quelques heures, et 22 % seulement revenaient avec lui. Les captures en attendant, sans promettre d’ajouter
+       * l’export ensuite (l’ajout ne tient que dans la même session d’import). Pas en mode tournage : rien à attendre
+       */}
+      {app === "instagram" && !tournage && (
+        <Link
+          href={ajout ? "/importer/captures?app=instagram&mode=ajout" : "/importer/captures?app=instagram"}
+          className="row-hover flex items-center gap-3 rounded-[18px] bg-white px-4 py-3.5 text-ink no-underline shadow-soft"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[rgba(255,79,154,0.12)]">
+            <Icon name="clock" size={17} stroke={2.4} className="text-elle-ink" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-detail font-black">Instagram met de quelques minutes à quelques heures à préparer ton fichier</span>
+            <span className="text-legende font-extrabold text-grey">Pas envie d’attendre{NBSP}? Commence avec des captures.</span>
+          </span>
+          <Icon name="chevron" size={15} stroke={2.6} className="text-pale" />
+        </Link>
+      )}
 
       {/* La vidéo de l’export (VIDEOS_EXPORT, src/contenu/parcours.ts) : elle part seule et en boucle à l’ouverture de la feuille, muette, jouée dans la page sur iPhone, son image d’attente le temps qu’elle charge */}
       {adresseVideo && (
